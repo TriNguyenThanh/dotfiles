@@ -1,0 +1,30 @@
+# create new folder for flatpak installation
+sudo mkdir -p /opt/flatpak
+
+# create flatpak configuration file
+sudo mkdir -p /etc/flatpak/installations.d
+sudo nano /etc/flatpak/installations.d/opt.conf
+
+# Paste these into opt.conf
+#[Installation "opt"]
+#Path=/opt/flatpak/
+#DisplayName=Cài đặt tại Opt
+#StorageType=harddisk
+
+# set permitsion for flatpak to access /opt
+sudo chown -R $USER:$USER /opt/flatpak
+
+# You can set the default by add alias to your shell
+alias flatpak-opt='flatpak --installation=opt'
+# or override the default
+alias flatpak='flatpak --installation=opt'
+
+# add flathub repository
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# add environment .desktop file location
+sudo nano /etc/profile.d/flatpak-opt.sh
+# add: export XDG_DATA_DIRS="/opt/flatpak/exports/share:$XDG_DATA_DIRS"
+
+# test
+flatpak install flathub org.geany.Geany

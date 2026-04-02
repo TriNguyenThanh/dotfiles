@@ -1,0 +1,16 @@
+# install zsh
+sudo apt update
+sudo apt install zsh -y
+
+# set default console
+chsh -s $(which zsh)
+
+# install extension
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+
+# chinh sua file .zshrc
+[ -f $HOME/.env ] && . $HOME/.env
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+fastfetch
