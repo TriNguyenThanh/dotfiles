@@ -5,6 +5,6 @@ Name=Antigravity
 Comment=Google Antigravity's Editor view offers tab autocompletion, natural language code commands, and a configurable, and context-aware configurable agent.
 Exec=/home/trislord/Applications/Antigravity/antigravity-ide
 Icon=/home/trislord/Applications/Antigravity/resources/app/resources/linux/code.png
-Terminal=true
+Terminal=false
 Categories=Developments;
 StartupNotify=true
