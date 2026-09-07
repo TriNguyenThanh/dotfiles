@@ -1,3 +1,0 @@
-theme:
-
-https://github.com/catppuccin/refind.git

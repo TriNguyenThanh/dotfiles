@@ -20,8 +20,15 @@ class Colors:
     DIM = '\033[2m'
     REVERSE = '\033[7m'
 
+def clear_console():
+    """Xóa sạch màn hình console và bộ nhớ cuộn (scrollback)."""
+    os.system('clear')
+    sys.stdout.write('\033[H\033[2J\033[3J')
+    sys.stdout.flush()
+
 def setup():
     """Chạy các lệnh setup hệ thống ban đầu ngay khi chạy script."""
+    clear_console()
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}")
     print(f"{Colors.OKCYAN}              BẮT ĐẦU SETUP HỆ THỐNG BAN ĐẦU (KDE FEDORA)              {Colors.ENDC}")
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}")
@@ -69,28 +76,24 @@ def load_all_configs():
     return items
 
 def get_key():
-    """Đọc 1 phím từ bàn phím ở raw mode."""
+    """Đọc 1 phím từ bàn phím ở raw mode bằng os.read để nhận diện chính xác phím mũi tên."""
     fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(fd)
     try:
         tty.setraw(fd)
-        ch = sys.stdin.read(1)
-        if ch == '\x1b':  # Chuỗi Escape (Mũi tên hoặc ESC)
-            rlist, _, _ = select.select([sys.stdin], [], [], 0.05)
+        ch = os.read(fd, 1).decode('utf-8', errors='ignore')
+        if ch == '\x1b':
+            rlist, _, _ = select.select([fd], [], [], 0.05)
             if rlist:
-                ch2 = sys.stdin.read(1)
-                if ch2 == '[':
-                    rlist2, _, _ = select.select([sys.stdin], [], [], 0.05)
-                    if rlist2:
-                        ch3 = sys.stdin.read(1)
-                        if ch3 == 'A':
-                            return 'UP'
-                        elif ch3 == 'B':
-                            return 'DOWN'
+                seq = os.read(fd, 10).decode('utf-8', errors='ignore')
+                if 'A' in seq:
+                    return 'UP'
+                elif 'B' in seq:
+                    return 'DOWN'
             return 'ESC'
-        elif ch.lower() == 'w':
+        elif ch.lower() in ('w', 'k'):
             return 'UP'
-        elif ch.lower() == 's':
+        elif ch.lower() in ('s', 'j'):
             return 'DOWN'
         elif ch == ' ':
             return 'SPACE'
@@ -98,20 +101,25 @@ def get_key():
             return 'ENTER'
         elif ch.lower() == 'a':
             return 'ALL'
+        elif ch.lower() == 'c':
+            return 'CLEAR'
         elif ch.lower() == 'q':
             return 'QUIT'
         return ch
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
 
+
+
 def render_tui(items, current_idx):
     """Hiển thị giao diện menu TUI."""
-    os.system('clear')
+    clear_console()
     print(f"{Colors.HEADER}{Colors.BOLD}========================================================================{Colors.ENDC}")
     print(f"{Colors.OKCYAN}{Colors.BOLD}            FEDORA KDE - DANH SÁCH ỨNG DỤNG & CÔNG CỤ CÀI ĐẶT           {Colors.ENDC}")
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}")
     print(f" {Colors.OKBLUE}[w/s hoặc Up/Down]{Colors.ENDC}: Di chuyển  |  {Colors.OKBLUE}[Space]{Colors.ENDC}: Chọn/Bỏ chọn")
-    print(f" {Colors.OKBLUE}[a]{Colors.ENDC}: Chọn tất cả/Bỏ chọn   |  {Colors.OKGREEN}[Enter]{Colors.ENDC}: Cài đặt  |  {Colors.FAIL}[q]{Colors.ENDC}: Thoát")
+    print(f" {Colors.OKBLUE}[a]{Colors.ENDC}: Chọn tất cả/Bỏ chọn   |  {Colors.OKBLUE}[c]{Colors.ENDC}: Clear console")
+    print(f" {Colors.OKGREEN}[Enter]{Colors.ENDC}: Cài đặt              |  {Colors.FAIL}[q]{Colors.ENDC}: Thoát")
     print(f"{Colors.DIM}------------------------------------------------------------------------{Colors.ENDC}")
 
     current_cat = None
@@ -158,6 +166,8 @@ def run_menu(items):
             all_checked = all(item['checked'] for item in items)
             for item in items:
                 item['checked'] = not all_checked
+        elif key == 'CLEAR':
+            clear_console()
         elif key == 'ENTER':
             selected = [item for item in items if item['checked']]
             return selected
@@ -171,7 +181,7 @@ def install_applications(selected_items):
         print(f"{Colors.WARNING}Không có ứng dụng nào được chọn để cài đặt.{Colors.ENDC}")
         return
 
-    os.system('clear')
+    clear_console()
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}")
     print(f"{Colors.OKCYAN}                 BẮT ĐẦU CÀI ĐẶT {len(selected_items)} ỨNG DỤNG/CÔNG CỤ              {Colors.ENDC}")
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}\n")

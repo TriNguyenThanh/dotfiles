@@ -12,6 +12,5 @@ git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-m
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
 
 # chinh sua file .zshrc
-[ -f $HOME/Documents/dotfiles/.env ] && . $HOME/Documents/dotfiles/.env
+[ -f $HOME/Code/dotfiles/.env ] && . $HOME/Code/dotfiles/.env
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
-fastfetch

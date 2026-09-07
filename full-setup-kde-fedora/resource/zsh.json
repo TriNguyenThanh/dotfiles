@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Zsh & Oh My Zsh",
+    "type": "system-tool",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y zsh",
+      "chsh -s $(which zsh) ${SUDO_USER:-$USER}",
+      "if [ ! -d \"$HOME/.oh-my-zsh\" ]; then sh -c \"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\" \"\" --unattended; fi",
+      "mkdir -p ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins",
+      "if [ ! -d \"${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions\" ]; then git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions; fi",
+      "if [ ! -d \"${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting\" ]; then git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting; fi",
+      "if [ -f \"$HOME/.zshrc\" ]; then sed -i 's/plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/g' $HOME/.zshrc; fi",
+      "if [ -f \"$HOME/.zshrc\" ]; then grep -qF '[ -f $HOME/Code/dotfiles/.env ]' $HOME/.zshrc || echo '[ -f $HOME/Code/dotfiles/.env ] && . $HOME/Code/dotfiles/.env' >> $HOME/.zshrc; fi"
+    ]
+  }
+]

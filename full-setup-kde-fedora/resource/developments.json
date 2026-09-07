@@ -42,5 +42,23 @@
       "chmod +x $HOME/Applications/Antigravity/antigravity",
       "rm -rf $HOME/Downloads/anti.tar.gz"
     ]
+  },
+  {
+    "name": "Docker Engine & CLI",
+    "source": "script",
+    "command": [
+      "curl -fsSL https://get.docker.com -o /tmp/install-docker.sh",
+      "sudo sh /tmp/install-docker.sh",
+      "sudo systemctl enable --now docker",
+      "sudo usermod -aG docker ${SUDO_USER:-$USER}",
+      "rm -f /tmp/install-docker.sh"
+    ]
+  },
+  {
+    "name": "Node.js & NPM",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y nodejs npm"
+    ]
   }
 ]
