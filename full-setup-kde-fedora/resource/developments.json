@@ -2,12 +2,16 @@
   {
     "name": "JDK 25",
     "source": "dnf",
-    "command": ["sudo dnf install -y java-25-openjdk"]
+    "command": [
+      "sudo dnf install -y java-25-openjdk"
+    ]
   },
   {
     "name": "Pipx",
     "source": "dnf",
-    "command": ["sudo dnf install -y pipx"]
+    "command": [
+      "sudo dnf install -y pipx"
+    ]
   },
   {
     "name": "VS Code",
@@ -21,7 +25,9 @@
   {
     "name": "Reqable",
     "source": "flatpak",
-    "command": ["flatpak install flathub com.github.ryanisaacg.reqable"]
+    "command": [
+      "flatpak install flathub com.github.ryanisaacg.reqable"
+    ]
   },
   {
     "name": "Antigravity",

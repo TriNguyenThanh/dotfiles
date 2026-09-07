@@ -3,48 +3,64 @@
     "name": "BTop",
     "type": "system-tool",
     "source": "dnf",
-    "command": ["sudo dnf install -y btop"]
+    "command": [
+      "sudo dnf install -y btop"
+    ]
   },
   {
     "name": "FastFetch",
     "type": "system-tool",
     "source": "dnf",
-    "command": ["sudo dnf install -y fastfetch"]
+    "command": [
+      "sudo dnf install -y fastfetch"
+    ]
   },
   {
     "name": "Ncdu",
     "type": "system-tool",
     "source": "dnf",
-    "command": ["sudo dnf install -y ncdu"]
+    "command": [
+      "sudo dnf install -y ncdu"
+    ]
   },
   {
     "name": "Kitty",
     "type": "system-tool",
     "source": "dnf",
-    "command": ["sudo dnf install -y kitty"]
+    "command": [
+      "sudo dnf install -y kitty"
+    ]
   },
   {
     "name": "OBS",
     "type": "utility",
     "source": "flatpak",
-    "command": ["flatpak install flathub com.obsproject.Studio"]
+    "command": [
+      "flatpak install flathub com.obsproject.Studio"
+    ]
   },
   {
     "name": "Flatseal",
     "type": "system-tool",
     "source": "flatpak",
-    "command": ["flatpak install flathub com.github.tchx84.Flatseal"]
+    "command": [
+      "flatpak install flathub com.github.tchx84.Flatseal"
+    ]
   },
   {
     "name": "Discord",
     "type": "utility",
     "source": "flatpak",
-    "command": ["flatpak install flathub com.discordapp.Discord"]
+    "command": [
+      "flatpak install flathub com.discordapp.Discord"
+    ]
   },
   {
     "name": "FCitx5-unikey",
     "type": "system-tool",
     "source": "dnf",
-    "command": ["sudo dnf install -y fcitx5-unikey"]
+    "command": [
+      "sudo dnf install -y fcitx5-unikey"
+    ]
   }
 ]
