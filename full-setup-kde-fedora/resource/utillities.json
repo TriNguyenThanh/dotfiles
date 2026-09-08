@@ -36,7 +36,7 @@
     "type": "utility",
     "source": "flatpak",
     "command": [
-      "flatpak install flathub com.obsproject.Studio"
+      "flatpak install -y flathub com.obsproject.Studio"
     ]
   },
   {
@@ -44,7 +44,7 @@
     "type": "system-tool",
     "source": "flatpak",
     "command": [
-      "flatpak install flathub com.github.tchx84.Flatseal"
+      "flatpak install -y flathub com.github.tchx84.Flatseal"
     ]
   },
   {
@@ -52,7 +52,7 @@
     "type": "utility",
     "source": "flatpak",
     "command": [
-      "flatpak install flathub com.discordapp.Discord"
+      "flatpak install -y flathub com.discordapp.Discord"
     ]
   },
   {
@@ -60,7 +60,7 @@
     "type": "system-tool",
     "source": "dnf",
     "command": [
-      "sudo dnf install -y fcitx5-unikey"
+      "sudo dnf install -y fcitx5 fcitx5-unikey fcitx5-qt fcitx5-gtk fcitx5-configtool"
     ]
   }
 ]

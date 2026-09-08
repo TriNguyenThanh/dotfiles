@@ -12,49 +12,41 @@ DEST_PATH="$BACKUP_DIR/$BACKUP_NAME"
 
 echo "=== Bắt đầu quá trình gom file backup ==="
 
-# Danh sách các thư mục và file cần backup (tương đối so với $HOME)
-# Dùng dấu \ để thoát khoảng trắng hoặc gộp dòng nếu cần
+# Chỉ backup dữ liệu cá nhân và thông tin định danh/bảo mật khó tái tạo.
+# Các cấu hình ứng dụng có thể cài lại hoặc tạo lại sẽ không được đưa vào archive.
 ITEMS_TO_BACKUP=(
-    # Tài liệu và dữ liệu cá nhân
-    "Documents"
-    "Downloads" # Bạn có thể bỏ dòng này nếu không muốn lưu file tải về nặng
+    # Tài liệu cá nhân
+    "Code"
+    ".themes"
+    ".icons"
+    "Fonts"
     "Pictures"
     "Videos"
     "Music"
-    "Desktop"
-    ".themes"
-    ".icons"
-    ".fonts"
-    "Fonts"
-
-    # Cấu hình KDE Plasma & Ứng dụng
-    ".config"
-    ".local/share"
-
-    # Bảo mật & Khóa định danh
+    # SSH và GPG: khóa, trust database, known_hosts và cấu hình liên quan
     ".ssh"
     ".gnupg"
 
-    # Trình duyệt (Brave, Chrome, Firefox)
-    ".config/google-chrome"
-
-    # Cấu hình Terminal / Shell (Zsh, Oh My Zsh, Starship, v.v.)
-    ".zshrc"
-    ".bashrc"
-    ".oh-my-zsh"
-
-    # Container & Dev Tools
-    ".docker"
-    ".config/containers"
-    ".gitconfig"
+    # Kho khóa và credential không thể khôi phục bằng cách cài lại ứng dụng
+    ".local/share/keyrings"
+    ".password-store"
+    ".pki"
+    ".config/gh/hosts.yml"
+    ".git-credentials"
+    ".netrc"
+    ".aws/credentials"
+    ".config/age"
+    ".config/sops/age/keys.txt"
+    ".config/keepassxc"
+    ".config/rclone/rclone.conf"
 )
 
 # Mảng lưu các đường dẫn thực tế tồn tại trên máy
-EXISTing_ITEMS=()
+EXISTING_ITEMS=()
 
 for item in "${ITEMS_TO_BACKUP[@]}"; do
     if [ -e "$HOME/$item" ]; then
-        EXISTing_ITEMS+=("$item")
+        EXISTING_ITEMS+=("$item")
         echo "[Tìm thấy] $item"
     else
         echo "[Bỏ qua] Không tìm thấy $item"
@@ -69,7 +61,7 @@ echo "Quá trình này có thể mất vài phút tùy thuộc vào dung lượn
 cd "$HOME"
 
 # Thực hiện nén (dùng cờ -p để giữ nguyên quyền, loại bỏ thông báo lỗi nhỏ bằng 2>/dev/null)
-tar -czf "$DEST_PATH" "${EXISTing_ITEMS[@]}" 2>/dev/null
+tar -czf "$DEST_PATH" "${EXISTING_ITEMS[@]}" 2>/dev/null
 
 echo "----------------------------------------"
 echo "✅ Backup hoàn tất thành công!"
