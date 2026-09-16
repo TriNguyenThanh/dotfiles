@@ -3,7 +3,21 @@
     "name": "JDK 25",
     "source": "dnf",
     "command": [
-      "sudo dnf install -y java-25-openjdk"
+      "sudo dnf install -y java-25-openjdk-devel"
+    ]
+  },
+  {
+    "name": "Node.js & NPM",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y nodejs npm"
+    ]
+  },
+  {
+    "name": "GoLang",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y golang"
     ]
   },
   {
@@ -15,7 +29,7 @@
   },
   {
     "name": "VS Code",
-    "source": "rpm",
+    "source": "dnf",
     "command": [
       "sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc",
       "sudo sh -c 'echo -e \"[code]\\nname=Visual Studio Code\\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\\nenabled=1\\ngpgcheck=1\\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc\" > /etc/yum.repos.d/vscode.repo'",
@@ -23,22 +37,11 @@
     ]
   },
   {
-    "name": "Reqable",
-    "source": "flatpak",
-    "command": [
-      "flatpak install flathub com.reqable.Reqable"
-    ]
-  },
-  {
     "name": "Antigravity",
-    "source": "rpm",
+    "source": "dnf",
     "command": [
-      "cd /home/trislord/Downloads && curl https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/2.5.5-4923483625488384/linux-x64/Antigravity%20IDE.tar.gz --output anti.tar.gz",
-      "mkdir -p /home/trislord/Applications/",
-      "cd /home/trislord/Downloads && tar -xvzf /home/trislord/Downloads/anti.tar.gz",
-      "cp /home/trislord/Code/dotfiles/full-setup-kde-fedora/resource/antigravity.desktop /home/trislord/.local/share/applications/",
-      "chmod +x /home/trislord/Applications/Antigravity/antigravity",
-      "rm -rf /home/trislord/Downloads/anti.tar.gz"
+      "sudo tee /etc/yum.repos.d/antigravity.repo << EOL\n[antigravity-rpm]\nname=Antigravity RPM Repository\nbaseurl=https://us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm\nenabled=1\ngpgcheck=0\nEOL",
+      "sudo dnf install -y antigravity"
     ]
   },
   {
@@ -53,10 +56,17 @@
     ]
   },
   {
-    "name": "Node.js & NPM",
-    "source": "dnf",
+    "name": "Reqable",
+    "source": "flatpak",
     "command": [
-      "sudo dnf install -y nodejs npm"
+      "flatpak install flathub -y com.reqable.Reqable"
+    ]
+  },
+  {
+    "name": "Dbeaver",
+    "source": "flatpak",
+    "command": [
+      "flatpak install flathub -y io.dbeaver.DBeaverCommunity"
     ]
   }
 ]

@@ -62,5 +62,13 @@
     "command": [
       "sudo dnf install -y fcitx5 fcitx5-unikey fcitx5-qt fcitx5-gtk fcitx5-configtool"
     ]
+  },
+  {
+    "name": "TailScale",
+    "type": "utility",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y tailscale"
+    ]
   }
 ]

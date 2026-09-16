@@ -195,25 +195,27 @@ def install_applications(selected_items):
         
         print(f"{Colors.OKBLUE}[{idx}/{len(selected_items)}] Đang cài đặt: {Colors.BOLD}{name}{Colors.ENDC}...")
 
-        if isinstance(cmds, list):
-            full_cmd = " && ".join(cmds)
-        else:
-            full_cmd = str(cmds)
-
         try:
-            # Thực thi lệnh trong bash shell
-            result = subprocess.run(full_cmd, shell=True, executable='/bin/bash')
-            
-            if result.returncode == 0:
+            commands = cmds if isinstance(cmds, list) else [str(cmds)]
+            failed_command = None
+
+            for command in commands:
+                print(f"{Colors.DIM}$ {command}{Colors.ENDC}")
+                result = subprocess.run(command, shell=True, executable='/bin/bash')
+                if result.returncode != 0:
+                    failed_command = command
+                    break
+
+            if failed_command is None:
                 print(f"{Colors.OKGREEN}[✓] Cài đặt thành công {name}!{Colors.ENDC}\n")
                 success_list.append(name)
             else:
                 print(f"\n{Colors.FAIL}{Colors.BOLD}========================================================================{Colors.ENDC}")
                 print(f"{Colors.FAIL}{Colors.BOLD}[✗] LỖI CÀI ĐẶT: {name}{Colors.ENDC}")
                 print(f"{Colors.FAIL}Mã lỗi returncode: {result.returncode}{Colors.ENDC}")
-                print(f"{Colors.FAIL}Lệnh thất bại: {full_cmd}{Colors.ENDC}")
+                print(f"{Colors.FAIL}Lệnh thất bại: {failed_command}{Colors.ENDC}")
                 print(f"{Colors.FAIL}{Colors.BOLD}========================================================================{Colors.ENDC}\n")
-                failed_list.append((name, full_cmd))
+                failed_list.append((name, failed_command))
                 
                 # Hỏi ý kiến người dùng khi gặp lỗi
                 print(f"{Colors.WARNING}Nhấn [c] để tiếp tục cài các app khác, hoặc phím bất kỳ khác để dừng...{Colors.ENDC}")
