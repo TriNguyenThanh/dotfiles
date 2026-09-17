@@ -64,6 +64,14 @@
     ]
   },
   {
+    "name": "Jetbrain mono fonts",
+    "type": "font",
+    "source": "dnf",
+    "command": [
+      "sudo dnf install -y jetbrains-mono-fonts-all"
+    ]
+  },
+  {
     "name": "TailScale",
     "type": "utility",
     "source": "dnf",

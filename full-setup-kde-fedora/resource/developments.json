@@ -2,30 +2,22 @@
   {
     "name": "JDK 25",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y java-25-openjdk-devel"
-    ]
+    "command": ["sudo dnf install -y java-25-openjdk-devel"]
   },
   {
     "name": "Node.js & NPM",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y nodejs npm"
-    ]
+    "command": ["sudo dnf install -y nodejs npm"]
   },
   {
     "name": "GoLang",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y golang"
-    ]
+    "command": ["sudo dnf install -y golang"]
   },
   {
     "name": "Pipx",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y pipx"
-    ]
+    "command": ["sudo dnf install -y pipx"]
   },
   {
     "name": "VS Code",
@@ -48,25 +40,21 @@
     "name": "Docker Engine & CLI",
     "source": "script",
     "command": [
-      "curl -fsSL https://get.docker.com -o /tmp/install-docker.sh",
-      "sudo sh /tmp/install-docker.sh",
+      "sudo dnf -y install dnf-plugins-core",
+      "sudo dnf -y config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo",
+      "sudo dnf -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
       "sudo systemctl enable --now docker",
-      "sudo usermod -aG docker ${SUDO_USER:-$USER}",
-      "rm -f /tmp/install-docker.sh"
+      "sudo usermod -aG docker ${SUDO_USER:-$USER}"
     ]
   },
   {
     "name": "Reqable",
     "source": "flatpak",
-    "command": [
-      "flatpak install flathub -y com.reqable.Reqable"
-    ]
+    "command": ["flatpak install flathub -y com.reqable.Reqable"]
   },
   {
     "name": "Dbeaver",
     "source": "flatpak",
-    "command": [
-      "flatpak install flathub -y io.dbeaver.DBeaverCommunity"
-    ]
+    "command": ["flatpak install flathub -y io.dbeaver.DBeaverCommunity"]
   }
 ]

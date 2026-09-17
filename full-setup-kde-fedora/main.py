@@ -21,7 +21,6 @@ class Colors:
     REVERSE = '\033[7m'
 
 def clear_console():
-    """Xóa sạch màn hình console và bộ nhớ cuộn (scrollback)."""
     os.system('clear')
     sys.stdout.write('\033[H\033[2J\033[3J')
     sys.stdout.flush()
