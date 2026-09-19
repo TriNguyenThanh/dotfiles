@@ -1,13 +1,19 @@
 [
-    {
-        "name": "nvidia-driver",
-        "command": [
-            "sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
-            "sudo dnf update -y",
-            "sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda",
-            "sudo akmods --force"
-        ],
-        "check": "modinfo nvidia | grep -E 'version:|filename:'",
-        "type": "system-command"
-    }
+  {
+    "name": "nvidia-driver",
+    "command": [
+      "sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
+      "sudo dnf update -y",
+      "sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda",
+      "sudo akmods --force"
+    ],
+    "check": "modinfo nvidia | grep -E 'version:|filename:'",
+    "type": "system-command"
+  },
+  {
+    "name": "Turn off Bluetooth hardware volume",
+    "command": [
+      "mkdir -p \"$HOME/.config/wireplumber/wireplumber.conf.d\" && printf '%s\\n' 'monitor.bluez.properties = {' '    bluez5.enable-hw-volume = false' '}' >| \"$HOME/.config/wireplumber/wireplumber.conf.d/51-bluez-volume.conf\" && systemctl --user restart wireplumber"
+    ]
+  }
 ]
