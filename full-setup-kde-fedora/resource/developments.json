@@ -29,7 +29,7 @@
     ]
   },
   {
-    "name": "Antigravity",
+    "name": "Antigravity (out of date)",
     "source": "dnf",
     "command": [
       "sudo tee /etc/yum.repos.d/antigravity.repo << EOL\n[antigravity-rpm]\nname=Antigravity RPM Repository\nbaseurl=https://us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm\nenabled=1\ngpgcheck=0\nEOL",

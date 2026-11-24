@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="idleDisplayMode" type="String">
+      <label>What to show when idle (date or greeting)</label>
+      <default>date</default>
+    </entry>
+    <entry name="dateFormat" type="String">
+      <label>Date format when idle (long, medium, short)</label>
+      <default>long</default>
+    </entry>
+    <entry name="followPanelTheme" type="Bool">
+      <label>Match panel and system theme colors</label>
+      <default>true</default>
+    </entry>
+    <entry name="panelOpacity" type="Double">
+      <label>Background opacity when matching panel</label>
+      <default>0.65</default>
+    </entry>
+    <entry name="userName" type="String">
+      <label>Name shown in the idle greeting</label>
+      <default></default>
+    </entry>
+    <entry name="showStatusChanges" type="Bool">
+      <label>Show volume, brightness and power changes in the island</label>
+      <default>true</default>
+    </entry>
+    <entry name="calendarPlugins" type="StringList">
+      <label>Enabled Plasma calendar sources</label>
+      <default>holidays,pimevents</default>
+    </entry>
+    <entry name="shelfUrls" type="StringList">
+      <label>Local file references kept on the shelf</label>
+      <default></default>
+    </entry>
+  </group>
+</kcfg>

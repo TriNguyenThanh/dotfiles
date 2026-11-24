@@ -48,6 +48,14 @@
     ]
   },
   {
+    "name": "Gear Lever",
+    "type": "system-tool",
+    "source": "flatpak",
+    "command": [
+      "flatpak install -y flathub it.mijorus.gearlever"
+    ]
+  },
+  {
     "name": "Discord",
     "type": "utility",
     "source": "flatpak",

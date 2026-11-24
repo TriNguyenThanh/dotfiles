@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+ACTION="${1:-toggle}"
+
+for file in /sys/class/input/event*/device/name; do
+    grep -qi "touchpad" "$file" || continue
+
+    event="${file%/device/name}"
+    event="${event##*/}"
+
+    path="/org/kde/KWin/InputDevice/$event"
+    service="org.kde.KWin"
+    iface="org.kde.KWin.InputDevice"
+
+    case "$ACTION" in
+        on)  state=true ;;
+        off) state=false ;;
+        toggle)
+            current=$(qdbus-qt6 "$service" "$path" \
+                org.freedesktop.DBus.Properties.Get \
+                "$iface" enabled)
+            if [[ "$current" == "true" ]]; then
+                state=false
+            else
+                state=true
+            fi
+            ;;
+        *)
+            echo "Usage: touchpad {on|off|toggle}"
+            exit 1
+            ;;
+    esac
+
+    qdbus-qt6 "$service" "$path" \
+        org.freedesktop.DBus.Properties.Set \
+        "$iface" enabled "$state"
+
+    exit $?
+done
+
+echo "Touchpad not found"
+exit 1

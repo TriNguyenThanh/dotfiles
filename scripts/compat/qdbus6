@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fedora names the Qt 6 D-Bus CLI qdbus-qt6.
+set -euo pipefail
+exec qdbus-qt6 "$@"
