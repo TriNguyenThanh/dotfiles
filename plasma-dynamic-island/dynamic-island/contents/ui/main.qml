@@ -84,6 +84,7 @@ PlasmoidItem {
     property string userSticky: ""
     property color accentGreen: Kirigami.Theme.highlightColor || "#3DDC97"
     readonly property bool followPanelTheme: Plasmoid.configuration.followPanelTheme !== false
+    readonly property bool showGpuStats: Plasmoid.configuration.showGpuStats === true
     readonly property real panelOpacity: (Plasmoid.configuration.panelOpacity !== undefined && Plasmoid.configuration.panelOpacity > 0)
         ? Plasmoid.configuration.panelOpacity : 0.75
     readonly property var currentMediaPlayer: mpris2Model.currentPlayer
@@ -385,6 +386,7 @@ PlasmoidItem {
     onPriorityModeChanged: scheduleContentTransition()
     onPillLlmPhaseChanged: scheduleContentTransition()
     onPillLlmTpsChanged: scheduleContentTransition()
+    onShowGpuStatsChanged: dataPoller.syncGpuMonitoring(showGpuStats)
 
     // Initialization log
     Timer {
@@ -502,6 +504,7 @@ PlasmoidItem {
         console.log("=== Enhanced Dynamic Island Widget Initialized ===")
         console.log("Home directory:", homeDirectory)
 
+        dataPoller.syncGpuMonitoring(showGpuStats)
         dataPoller.syncMprisPlayer()
 
         visibleDisplayText = desiredDisplayText

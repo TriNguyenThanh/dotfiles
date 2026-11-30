@@ -13,6 +13,7 @@ Kirigami.FormLayout {
     property alias cfg_dateFormat: dateFormatCombo.currentValue
     property alias cfg_userName: nameField.text
     property alias cfg_showStatusChanges: statusChanges.checked
+    property alias cfg_showGpuStats: showGpuStatsCheck.checked
     property var cfg_calendarPlugins: []
 
     CheckBox {
@@ -67,6 +68,22 @@ Kirigami.FormLayout {
         id: statusChanges
         Kirigami.FormData.label: "Status changes:"
         text: "Show volume, brightness and power changes in the island"
+    }
+
+    CheckBox {
+        id: showGpuStatsCheck
+        objectName: "showGpuStatsCheck"
+        Kirigami.FormData.label: "GPU monitoring:"
+        text: "Show GPU usage in the System card"
+    }
+
+    Label {
+        objectName: "gpuBatteryNote"
+        Layout.fillWidth: true
+        text: "Note: Enabling GPU monitoring periodically polls the GPU, keeping discrete GPUs awake and reducing battery life."
+        opacity: 0.7
+        wrapMode: Text.WordWrap
+        font: Kirigami.Theme.smallFont
     }
 
     Loader {

@@ -29,6 +29,10 @@
       <label>Show volume, brightness and power changes in the island</label>
       <default>true</default>
     </entry>
+    <entry name="showGpuStats" type="Bool">
+      <label>Show GPU monitoring in the System card</label>
+      <default>false</default>
+    </entry>
     <entry name="calendarPlugins" type="StringList">
       <label>Enabled Plasma calendar sources</label>
       <default>holidays,pimevents</default>

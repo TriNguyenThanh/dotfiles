@@ -14,6 +14,7 @@ TestCase {
         id: mockRoot
         property string uiFont: "sans-serif"
         property string priorityMode: ""
+        property bool showGpuStats: false
         property var sysData: ({})
         property int opens: 0
         function activateSystemMonitor() { opens++ }
@@ -47,6 +48,7 @@ TestCase {
     }
     function init() {
         mockRoot.priorityMode = "";
+        mockRoot.showGpuStats = false;
         mockRoot.opens = 0;
         mockRoot.sysData = {};
     }
@@ -68,11 +70,15 @@ TestCase {
         compare(text("systemDiskCapacity1"), "0 B / 200.0 GiB used · 0%");
         compare(text("systemDiskRates"), "Read: 2.0 KiB/s    Write: 2.0 MiB/s");
         compare(text("systemDiskDevices"), "sda, nvme0n1");
+        compare(findChild(card, "systemGpu0"), null);
+        mockRoot.showGpuStats = true;
         compare(text("systemGpu0"), "GPU · GPU <test> · 0%");
         ["systemCpuDetail", "systemInterfaces", "systemDiskMount1", "systemGpu0"].forEach(function(name) {
             compare(item(name).textFormat, Text.PlainText);
             compare(item(name).Accessible.name, item(name).text);
         });
+        mockRoot.showGpuStats = false;
+        compare(findChild(card, "systemGpu0"), null);
         wait(0); // Allow positioners to settle before checking the popup bound.
         verify(card.implicitHeight <= 600, "System card must fit popup");
         verify(item("systemOpenMonitor").width > 40);
@@ -106,6 +112,8 @@ TestCase {
         compare(text("systemCpuPercent"), "42%");
         compare(text("systemRamPercent"), "0%");
         compare(text("systemRamDetail"), "Memory capacity unavailable");
+        compare(findChild(card, "systemGpu0"), null);
+        mockRoot.showGpuStats = true;
         compare(text("systemGpu0"), "GPU · Legacy GPU · 12%");
         compare(text("systemNetworkRates"), "Rx: Unavailable    Tx: Unavailable");
         compare(text("systemDiskRates"), "Read: Unavailable    Write: Unavailable");

@@ -34,7 +34,7 @@ Hover to open one function at a time. Use **‹ / ›**, or scroll over the comp
 
 | Function | Features |
 | --- | --- |
-| **System** | CPU load/model, RAM and swap usage, network transfer rates, disk capacity and read/write rates, plus GPU readings |
+| **System** | CPU load/model, RAM and swap usage, network transfer rates, disk capacity and read/write rates, plus optional GPU readings (disabled by default in Settings to save battery) |
 | **Media** | Album art, playback controls and seeking |
 | **Battery** | Battery level and charging status |
 | **Volume** | Separate speaker and microphone levels and mute controls |
@@ -190,7 +190,7 @@ The tests cover system counter parsing and rate calculations with fixture data, 
 | --------------------------- | ---------------------------------------------------------------------------------------- |
 | Not in the Add Widgets list | `kpackagetool6 -t Plasma/Applet -l | grep dynamicisland`, then `make plasma` or re-login |
 | Cards show no data          | `tail /tmp/di-v13-collector.log`, inspect `~/.cache/dynamic-island-*.json`               |
-| No GPU reading              | Install `gputop` (Intel / Xe) or confirm `nvidia-smi` works                              |
+| No GPU reading              | Enable **GPU monitoring** in widget settings, then install `gputop` (Intel / Xe) or confirm `nvidia-smi` works |
 | No tokens/sec               | Only shown while generating, with LM Studio's local server running                       |
 | Collector seems dead        | Check the PID in `~/.local/share/plasma-dynamic-island/collector.pid`                    |
 

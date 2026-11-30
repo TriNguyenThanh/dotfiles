@@ -23,6 +23,9 @@ Item {
     readonly property string mediaCmd: "cat " + mediaJsonFile
     readonly property string installCmd: "cat " + installJsonFile
     readonly property string llmCmd: "cat " + llmJsonFile
+    readonly property string gpuFlagFile: homeDirectory + "/.cache/dynamic-island-gpu-enabled"
+    readonly property string gpuEnableCmd: "sh -c 'printf \"1\\n\" > \"$1\"' _ '" + gpuFlagFile.replace(/'/g, "'\\''") + "'"
+    readonly property string gpuDisableCmd: "sh -c 'printf \"0\\n\" > \"$1\"' _ '" + gpuFlagFile.replace(/'/g, "'\\''") + "'"
 
     P5Support.DataSource {
         id: execSource
@@ -173,6 +176,12 @@ Item {
         if (execSource.connectedSources.indexOf(cmd) === -1) {
             execSource.connectSource(cmd)
         }
+    }
+
+    function syncGpuMonitoring(enabled) {
+        if (!homeDirectory)
+            return
+        readSource(enabled ? gpuEnableCmd : gpuDisableCmd)
     }
 
     function readJsonCaches() {

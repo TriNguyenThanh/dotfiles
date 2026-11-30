@@ -152,21 +152,35 @@ print(round(sum(vals)/len(vals),1) if vals else 0)
     set -o pipefail
 }
 
+gpu_monitoring_enabled() {
+    local flag_file="$CACHE_DIR/dynamic-island-gpu-enabled"
+    [[ -f "$flag_file" ]] || return 1
+    local val
+    val=$(tr -d '[:space:]' < "$flag_file" 2>/dev/null || true)
+    [[ "$val" == "1" || "$val" == "true" ]]
+}
+
 collect_sys() {
-    local gpus
-    # GPU sample is expensive (gputop+PTY); reuse last sample for a few seconds
-    local now gpu_cache="$CACHE_DIR/dynamic-island-gpu-cache.txt"
-    now=$(date +%s)
-    if [[ -f "$gpu_cache" ]]; then
-        local ts body
-        IFS='|' read -r ts body < "$gpu_cache" || true
-        if [[ -n "${ts:-}" && $((now - ts)) -lt 3 && -n "${body:-}" ]]; then
-            gpus="$body"
+    local gpus="[]"
+    local gpu_cache="$CACHE_DIR/dynamic-island-gpu-cache.txt"
+    if gpu_monitoring_enabled; then
+        gpus=""
+        # GPU sample is expensive (gputop+PTY) and wakes discrete GPUs; reuse last sample for a few seconds
+        local now
+        now=$(date +%s)
+        if [[ -f "$gpu_cache" ]]; then
+            local ts body
+            IFS='|' read -r ts body < "$gpu_cache" || true
+            if [[ -n "${ts:-}" && $((now - ts)) -lt 3 && -n "${body:-}" ]]; then
+                gpus="$body"
+            fi
         fi
-    fi
-    if [[ -z "${gpus:-}" ]]; then
-        gpus=$(read_gpus)
-        printf '%s|%s\n' "$now" "$gpus" > "$gpu_cache"
+        if [[ -z "${gpus:-}" ]]; then
+            gpus=$(read_gpus)
+            printf '%s|%s\n' "$now" "$gpus" > "$gpu_cache"
+        fi
+    else
+        rm -f "$gpu_cache"
     fi
     local user_name
     user_name=$(read_user_name)

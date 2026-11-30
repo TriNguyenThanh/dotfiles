@@ -10,6 +10,7 @@ Item {
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
     readonly property string modeId: "system"
     readonly property bool prioritized: !!islandRoot && islandRoot.priorityMode === modeId
+    readonly property bool showGpuStats: !!islandRoot && islandRoot.showGpuStats === true
     readonly property string uiFont: islandRoot ? islandRoot.uiFont : "sans-serif"
     readonly property var readings: System.readings(islandRoot ? islandRoot.sysData : null)
     implicitHeight: body.implicitHeight + 28
@@ -236,9 +237,9 @@ Item {
             }
         }
 
-        // GPU Section
+        // GPU Section (opt-in via settings to avoid keeping discrete GPUs awake)
         Repeater {
-            model: root.readings.gpus
+            model: root.showGpuStats ? root.readings.gpus : []
             delegate: Label {
                 required property var modelData
                 required property int index

@@ -15,6 +15,11 @@ TestCase {
         enabledPlugins: testCase.plugins
         onPluginsEdited: function (values) { testCase.plugins = values }
     }
+    Loader {
+        id: generalConfigLoader
+        width: 400
+        source: "../../dynamic-island/contents/ui/configGeneral.qml"
+    }
     function test_resetAfterEdit() {
         var repeater = null
         for (var i = 0; i < sources.children.length; ++i)
@@ -31,5 +36,20 @@ TestCase {
         testCase.plugins = [pluginId]
         tryVerify(function () { return repeater.itemAt(0).checked })
         testCase.plugins = []
+    }
+    function test_gpuMonitoringSettingAndNote() {
+        tryCompare(generalConfigLoader, "status", Loader.Ready)
+        var page = generalConfigLoader.item
+        verify(page !== null)
+        var check = findChild(page, "showGpuStatsCheck")
+        var note = findChild(page, "gpuBatteryNote")
+        verify(check !== null && note !== null)
+        compare(page.cfg_showGpuStats, false)
+        compare(check.checked, false)
+        verify(note.visible)
+        verify(note.text.toLowerCase().indexOf("battery") >= 0)
+        verify(note.text.toLowerCase().indexOf("awake") >= 0)
+        check.checked = true
+        compare(page.cfg_showGpuStats, true)
     }
 }
