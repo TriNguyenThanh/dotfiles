@@ -29,16 +29,16 @@ Item {
     }
 
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
+    readonly property color primaryText: followPanel ? Kirigami.Theme.textColor : "#ffffff"
+    readonly property color mutedText: followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.72) : "#b6b6c5"
 
     Rectangle {
         anchors.fill: parent
         color: root.followPanel
-            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
+            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09)
             : "#202027"
         radius: 18
-        border.color: root.followPanel
-            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
-            : "#34343e"
+        border.width: 0
     }
 
     Column {
@@ -96,7 +96,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.player ? (root.playing ? "NOW PLAYING" : (root.player.playbackStatus === Mpris.PlaybackStatus.Paused ? "PAUSED" : "STOPPED")) : "MEDIA"
-                        color: "#aaaac0"
+                        color: root.mutedText
                         font.family: root.uiFont
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                         font.letterSpacing: 1
@@ -134,7 +134,7 @@ Item {
                         background: Rectangle {
                             radius: 4
                             color: pinMedia.checked ? "#284339" : (pinMedia.hovered ? "#34343e" : "transparent")
-                            border.color: pinMedia.activeFocus ? "#b6b6f0" : "transparent"
+                            border.width: 0
                         }
                         Controls.ToolTip.visible: hovered
                         Controls.ToolTip.text: enabled ? (checked ? "Unpin media from panel" : "Pin media while playing") : "Play media to pin it in the panel"
@@ -151,7 +151,7 @@ Item {
                     contentItem: Text {
                         textFormat: Text.PlainText
                         text: root.trackTitle
-                        color: "#ffffff"
+                        color: root.primaryText
                         font.family: root.uiFont
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
                         font.weight: Font.DemiBold
@@ -160,8 +160,10 @@ Item {
                     }
                     background: Rectangle {
                         radius: 4
-                        color: openPlayer.hovered ? "#34343e" : "transparent"
-                        border.color: openPlayer.activeFocus ? "#b6b6f0" : "transparent"
+                        color: root.followPanel
+                            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, openPlayer.hovered ? 0.14 : 0)
+                            : (openPlayer.hovered ? "#34343e" : "transparent")
+                        border.width: 0
                     }
                     Controls.ToolTip {
                         id: metadataTip
@@ -178,7 +180,7 @@ Item {
                     width: parent.width
                     text: root.player ? [root.player.artist, root.player.identity].filter(function (part) { return !!part }).join(" · ") : (root.cachedMedia.playing ? (root.cachedMedia.artist || root.cachedMedia.source || "") : "Play something in your favourite app")
                     textFormat: Text.PlainText
-                    color: "#b6b6c5"
+                    color: root.mutedText
                     font.family: root.uiFont
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     elide: Text.ElideRight
@@ -243,7 +245,7 @@ Item {
                 Text {
                     width: parent.width / 2
                     text: root.timeLabel(progress.pressed ? progress.value : root.position)
-                    color: "#aaaabb"
+                    color: root.mutedText
                     font.family: root.uiFont
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                 }
@@ -251,7 +253,7 @@ Item {
                     width: parent.width / 2
                     text: root.timeLabel(root.duration)
                     horizontalAlignment: Text.AlignRight
-                    color: "#aaaabb"
+                    color: root.mutedText
                     font.family: root.uiFont
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                 }
@@ -314,7 +316,7 @@ Item {
         background: Rectangle {
             radius: 10
             color: control.down ? "#575069" : (control.hovered ? "#454050" : "#303039")
-            border.color: control.activeFocus ? "#cdbef5" : "transparent"
+            border.width: 0
         }
         Controls.ToolTip.visible: hovered
         Controls.ToolTip.text: text

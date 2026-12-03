@@ -12,7 +12,7 @@ const runner = process.env.QML_TEST_RUNNER || [
     '/usr/lib64/qt6/bin/qmltestrunner', '/usr/lib/qt6/bin/qmltestrunner',
 ].find(file => fs.existsSync(file)) || 'qmltestrunner';
 for (const [command, args] of [
-    [python, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_system_metrics.py']],
+    [python, ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py']],
     [process.execPath, ['tests/test-shelf.js']],
     [runner, ['-input', 'tests/qml']],
 ]) {

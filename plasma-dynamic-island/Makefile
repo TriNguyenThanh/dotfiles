@@ -5,7 +5,7 @@ SRC         := dynamic-island
 SHARE_DIR   ?= $(PREFIX)/share/plasma-dynamic-island
 BIN_DIR     ?= $(PREFIX)/bin
 
-.PHONY: install uninstall plasma check test
+.PHONY: install uninstall plasma check test optimize-theme restore-theme theme-status
 
 test:
 	node tests/run.js
@@ -31,10 +31,12 @@ install: check
 	else \
 		kpackagetool6 -t Plasma/Applet -i "$(CURDIR)/$(SRC)"; \
 	fi
-	mkdir -p "$(SHARE_DIR)/scripts" "$(BIN_DIR)" "$(HOME)/.config/autostart"
+	mkdir -p "$(SHARE_DIR)/scripts" "$(SHARE_DIR)/data" "$(BIN_DIR)" "$(HOME)/.config/autostart"
 	# v1.3 collector only — the legacy collector is not shipped
 	install -m 755 scripts/di-v13-collector.sh "$(SHARE_DIR)/scripts/di-v13-collector.sh"
 	install -m 644 scripts/di-system-metrics.py "$(SHARE_DIR)/scripts/di-system-metrics.py"
+	install -m 755 scripts/di-theme-optimize.py "$(SHARE_DIR)/scripts/di-theme-optimize.py"
+	install -m 644 data/theme-optimize.conf "$(SHARE_DIR)/data/theme-optimize.conf"
 	install -m 755 scripts/di-activate-pid.sh "$(BIN_DIR)/di-activate-pid.sh"
 	install -m 644 data/plasma-dynamic-island-autostart.desktop \
 		"$(HOME)/.config/autostart/plasma-dynamic-island-collector.desktop"
@@ -71,3 +73,12 @@ uninstall:
 plasma:
 	@plasmashell --replace >/dev/null 2>&1 </dev/null &
 	@echo "plasmashell reload requested"
+
+optimize-theme:
+	python3 scripts/di-theme-optimize.py --apply
+
+restore-theme:
+	python3 scripts/di-theme-optimize.py --restore
+
+theme-status:
+	python3 scripts/di-theme-optimize.py --status

@@ -30,8 +30,7 @@ Item {
         anchors.fill: parent
         radius: 14
         color: "#182226"
-        border.width: 1
-        border.color: "#2b3a3e"
+        border.width: 0
     }
 
     HoverHandler {
@@ -100,6 +99,7 @@ Item {
             id: monthView
             width: parent.width
             height: 290
+            borderWidth: 0
             eventPluginsManager: eventPlugins
             showWeekNumbers: false
             today: root.currentDay

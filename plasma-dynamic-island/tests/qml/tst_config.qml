@@ -41,6 +41,9 @@ TestCase {
         tryCompare(generalConfigLoader, "status", Loader.Ready)
         var page = generalConfigLoader.item
         verify(page !== null)
+        var slider = findChild(page, "opacitySlider")
+        verify(slider !== null && slider.visible)
+        compare(slider.from, 0.05)
         var check = findChild(page, "showGpuStatsCheck")
         var note = findChild(page, "gpuBatteryNote")
         verify(check !== null && note !== null)

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import org.kde.plasma.private.mpris as Mpris
 import "../../dynamic-island/contents/ui" as Island
@@ -54,6 +55,8 @@ TestCase {
         property var pageNavigation: navigation
         property bool popupPinned: false
         property bool expanded: true
+        property bool followPanelTheme: true
+        property real panelOpacity: 0.65
         property bool interactionHeld: false
         property var currentMediaPlayer: null
         property var mediaData: ({})
@@ -83,7 +86,6 @@ TestCase {
     }
     Island.NavigationController {
         id: navigation
-        blocked: host.interactionHeld
     }
     Island.ExpandedView { id: popup; width: 420; height: implicitHeight; islandRoot: host }
 
@@ -146,29 +148,25 @@ TestCase {
                 compare(current.modeId, keys[i])
         }
     }
-    function test_navigationButtonsAndWheel() {
-        var next = findChild(popup, "nextFunction")
-        var previous = findChild(popup, "previousFunction")
+    function test_noTabCycleButtonsOrWheel() {
         var header = findChild(popup, "functionNavigation")
-        verify(next !== null && previous !== null && header !== null)
-        verify(next.Accessible.name.length > 0 && previous.Accessible.name.length > 0)
-        mouseClick(next)
-        compare(host.activePage, "media")
-        mouseClick(previous)
-        compare(host.activePage, "system")
-        mouseClick(previous)
-        compare(host.activePage, "dashboard")
-        mouseClick(previous)
-        compare(host.activePage, "install")
-        next.forceActiveFocus()
-        keyClick(Qt.Key_Space)
-        compare(host.activePage, "dashboard")
-        keyClick(Qt.Key_Space)
-        compare(host.activePage, "system")
+        var back = findChild(popup, "backToDashboard")
+        var pin = findChild(popup, "pinIsland")
+        verify(header !== null && back !== null && pin !== null)
+        compare(pin.icon.name, "pin")
+        compare(pin.display, AbstractButton.IconOnly)
+        compare(findChild(popup, "previousFunction"), null)
+        compare(findChild(popup, "nextFunction"), null)
+        verify(back.visible)
         mouseWheel(header, header.width / 2, header.height / 2, 0, -120)
-        compare(host.activePage, "media")
-        mouseWheel(header, header.width / 2, header.height / 2, 0, 120)
         compare(host.activePage, "system")
+        mouseWheel(popup, popup.width / 2, popup.height / 2, 0, 120)
+        compare(host.activePage, "system")
+        mouseClick(back)
+        compare(host.activePage, "dashboard")
+        verify(!back.visible)
+        mouseWheel(header, header.width / 2, header.height / 2, 0, -120)
+        compare(host.activePage, "dashboard")
     }
     function test_fileShelfActionsAndInteractionHold() {
         var shelf = selectPage("files")
@@ -181,14 +179,11 @@ TestCase {
         compare(host.shelfUrls.length, 1)
         shelf.holdInteraction(true)
         verify(host.interactionHeld)
-        navigation.step(1)
-        navigation.scroll(-120, 0, false)
-        compare(host.activePage, "files")
         shelf.holdInteraction(false)
         mouseClick(findChild(shelf, "shelfClear"))
         compare(host.shelfUrls.length, 0)
-        mouseClick(findChild(popup, "nextFunction"))
-        compare(host.activePage, "llm")
+        host.activePage = "llm"
+        wait(30)
         compare(findChild(popup, "shelfRemove"), null)
     }
     function test_audioControls() {
@@ -214,18 +209,15 @@ TestCase {
         verify(!volume.enabled || !findChild(card, "toggleMute").enabled)
         fakeAudio.available = true
     }
-    function test_volumeDragBlocksNavigation() {
+    function test_volumeDragHoldsInteraction() {
         var volume = findChild(selectPage("volume"), "outputVolume")
         mousePress(volume, 30, volume.height / 2)
         verify(volume.pressed)
         verify(host.interactionHeld)
-        navigation.step(1)
-        navigation.scroll(-120, 0, false)
+        mouseWheel(popup, popup.width / 2, popup.height / 2, 0, -120)
         compare(host.activePage, "volume")
         mouseRelease(volume, 30, volume.height / 2)
         verify(!host.interactionHeld)
-        navigation.step(1)
-        compare(host.activePage, "power")
     }
     function test_microphoneControlsIndependentFromOutput() {
         var card = selectPage("volume")
@@ -291,36 +283,26 @@ TestCase {
         verify(!findChild(card, "outputVolume").enabled)
         verify(!findChild(card, "toggleMute").enabled)
     }
-    function test_microphoneDragBlocksNavigation() {
+    function test_microphoneDragHoldsInteraction() {
         var microphone = findChild(selectPage("volume"), "microphoneVolume")
         mousePress(microphone, 30, microphone.height / 2)
         verify(microphone.pressed)
         verify(host.interactionHeld)
-        navigation.step(1)
-        navigation.scroll(-120, 0, false)
-        compare(host.activePage, "volume")
         mouseMove(microphone, microphone.width + 50, microphone.height / 2)
         verify(host.interactionHeld)
         mouseRelease(microphone, microphone.width + 50, microphone.height / 2)
         verify(!host.interactionHeld)
         compare(fakeAudio.percent, 40)
-        navigation.step(1)
-        compare(host.activePage, "power")
     }
-    function test_seekDragBlocksNavigation() {
+    function test_seekDragHoldsInteraction() {
         host.currentMediaPlayer = fakePlayer.api
         var progress = findChild(selectPage("media"), "mediaProgress")
         verify(progress.enabled)
         mousePress(progress, 30, progress.height / 2)
         verify(progress.pressed)
         verify(host.interactionHeld)
-        navigation.step(1)
-        navigation.scroll(-120, 0, false)
-        compare(host.activePage, "media")
         mouseRelease(progress, 30, progress.height / 2)
         verify(!host.interactionHeld)
-        navigation.step(1)
-        compare(host.activePage, "volume")
     }
     function test_contentWheelDoesNotSwitchFunction() {
         host.shelfUrls = Array.from({length: 20}, function(_, i) { return "file:///tmp/" + i })
@@ -332,5 +314,18 @@ TestCase {
         wait(500)
         mouseWheel(calendarLoader.item, calendarLoader.width / 2, calendarLoader.height / 2, 0, -120)
         compare(host.activePage, "calendar")
+    }
+    function test_popupOpacityBindingAndBorderless() {
+        var bg = findChild(popup, "popupBackground")
+        verify(bg !== null)
+        compare(bg.border.width, 0)
+        verify(Math.abs(bg.color.a - 0.65) < 0.01)
+        host.panelOpacity = 0.30
+        verify(Math.abs(bg.color.a - 0.30) < 0.01)
+        host.followPanelTheme = false
+        host.panelOpacity = 0.80
+        verify(Math.abs(bg.color.a - 0.80) < 0.01)
+        host.followPanelTheme = true
+        host.panelOpacity = 0.65
     }
 }

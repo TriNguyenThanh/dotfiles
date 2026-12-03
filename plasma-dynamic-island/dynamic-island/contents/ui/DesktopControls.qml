@@ -9,6 +9,8 @@ Rectangle {
     objectName: "desktopControls"
     property var islandRoot
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
+    readonly property color primaryText: followPanel ? Kirigami.Theme.textColor : "white"
+    readonly property color mutedText: followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.68) : "#aab3c4"
     property string displayMode: "all"
     readonly property bool showBattery: displayMode === "all" || displayMode === "battery" || displayMode === "power"
     readonly property bool showVolume: displayMode === "all" || displayMode === "volume"
@@ -28,12 +30,9 @@ Rectangle {
     implicitHeight: body.implicitHeight + 24
     radius: 14
     color: root.followPanel
-        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04)
-        : Qt.rgba(1, 1, 1, 0.04)
-    border.width: 1
-    border.color: root.followPanel
-        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
-        : Qt.rgba(1, 1, 1, 0.08)
+        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09)
+        : Qt.rgba(1, 1, 1, 0.07)
+    border.width: 0
     readonly property var status: islandRoot ? islandRoot.desktopStatus : null
     readonly property var audio: status ? status.audio : null
     readonly property var battery: status ? status.battery : null
@@ -50,14 +49,14 @@ Rectangle {
         spacing: 6
         Label {
             text: root.displayMode === "battery" ? "BATTERY" : root.displayMode === "volume" ? "VOLUME" : root.displayMode === "brightness" ? "BRIGHTNESS" : (root.displayMode === "power" ? "POWER & DISPLAY" : "QUICK CONTROLS")
-            color: "#aab3c4"
+            color: root.mutedText
             font.pointSize: Kirigami.Theme.smallFont.pointSize
         }
         Label {
             visible: root.showBattery
             Layout.fillWidth: true
             text: root.battery && root.battery.available ? "Battery " + root.battery.percent + "% · " + (root.battery.charging ? "Charging" : root.battery.pluggedIn ? "Plugged in" : "On battery") : "Desktop power"
-            color: "white"
+            color: root.primaryText
         }
         ProgressBar {
             Layout.fillWidth: true
@@ -76,7 +75,7 @@ Rectangle {
 
             Label {
                 text: "Performance Profile"
-                color: "#aab3c4"
+                color: root.mutedText
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
             }
 
@@ -102,10 +101,7 @@ Rectangle {
                             : profHover.hovered ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : "#353b47")
                             : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06) : "#2c313c")
 
-                        border.width: 1
-                        border.color: isSelected
-                            ? "transparent"
-                            : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.18) : "#3e4554")
+                        border.width: 0
 
                         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -143,7 +139,9 @@ Rectangle {
                 id: speakerLbl
                 objectName: "speakerLabel"
                 text: root.audio && root.audio.outputName ? root.audio.outputName : "Speaker"
-                color: (root.audio && root.audio.outputDevices && root.audio.outputDevices.length > 1) ? "#c5cee0" : "#aab3c4"
+                color: (root.audio && root.audio.outputDevices && root.audio.outputDevices.length > 1)
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.85) : "#c5cee0")
+                    : root.mutedText
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -255,7 +253,7 @@ Rectangle {
             }
             Label {
                 text: root.audio && root.audio.available ? root.audio.percent + "%" : "No audio"
-                color: "white"
+                color: root.primaryText
             }
         }
 
@@ -268,7 +266,9 @@ Rectangle {
                 id: micLbl
                 objectName: "microphoneLabel"
                 text: root.audio && root.audio.inputName ? root.audio.inputName : "Microphone"
-                color: (root.audio && root.audio.inputDevices && root.audio.inputDevices.length > 1) ? "#c5cee0" : "#aab3c4"
+                color: (root.audio && root.audio.inputDevices && root.audio.inputDevices.length > 1)
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.85) : "#c5cee0")
+                    : root.mutedText
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 elide: Text.ElideRight
                 Layout.fillWidth: true
@@ -380,7 +380,7 @@ Rectangle {
             }
             Label {
                 text: root.audio && root.audio.microphoneAvailable ? root.audio.microphonePercent + "%" : "No microphone"
-                color: "white"
+                color: root.primaryText
             }
         }
         Repeater {
@@ -395,7 +395,7 @@ Rectangle {
                 spacing: 0
                 Label {
                     text: displayRow.label || "Display brightness"
-                    color: "#aab3c4"
+                    color: root.mutedText
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 }
                 RowLayout {
@@ -412,7 +412,7 @@ Rectangle {
                     }
                     Label {
                         text: displayRow.maxBrightness > 0 ? Math.round(displayRow.brightness / displayRow.maxBrightness * 100) + "%" : "Unavailable"
-                        color: "white"
+                        color: root.primaryText
                     }
                 }
             }
@@ -420,7 +420,7 @@ Rectangle {
         Label {
             visible: root.showBrightness && (!root.brightness || !root.brightness.available)
             text: "No controllable display brightness"
-            color: "#aab3c4"
+            color: root.mutedText
             font.pointSize: Kirigami.Theme.defaultFont.pointSize
         }
     }

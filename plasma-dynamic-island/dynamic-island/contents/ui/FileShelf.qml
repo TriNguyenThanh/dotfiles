@@ -31,6 +31,8 @@ Item {
     }
 
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
+    readonly property color primaryText: followPanel ? Kirigami.Theme.textColor : "#ffffff"
+    readonly property color mutedText: followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.72) : "#c3c3ce"
 
     Rectangle {
         anchors.fill: parent
@@ -38,14 +40,9 @@ Item {
         color: drop.containsDrag
             ? "#263d42"
             : (root.followPanel
-                ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
+                ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09)
                 : "#242429")
-        border.width: 1
-        border.color: drop.containsDrag
-            ? "#78dbbb"
-            : (root.followPanel
-                ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
-                : "#404047")
+        border.width: 0
     }
 
     Column {
@@ -61,7 +58,7 @@ Item {
                 width: parent.width - clearButton.width - 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("File shelf") + (root.urls.length ? " · " + root.urls.length + "/20" : "")
-                color: "#ffffff"
+                color: root.primaryText
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.weight: Font.DemiBold
             }
@@ -81,7 +78,7 @@ Item {
         Text {
             width: parent.width
             text: drop.containsDrag ? qsTr("Drop local files here") : root.urls.length ? qsTr("Open a file or drag it to another app. Originals stay in place.") : qsTr("Drop local files here to keep them handy. Originals stay in place.")
-            color: "#c3c3ce"
+            color: root.mutedText
             font.pointSize: Kirigami.Theme.defaultFont.pointSize
             wrapMode: Text.WordWrap
         }
@@ -117,9 +114,10 @@ Item {
                             width: parent.width - removeButton.width - 6
                             height: Math.max(36, removeButton.height)
                             radius: 7
-                            color: fileMouse.containsMouse || activeFocus ? "#41414c" : "#303038"
-                            border.width: activeFocus ? 1 : 0
-                            border.color: "#78dbbb"
+                            color: root.followPanel
+                                ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, (fileMouse.containsMouse || activeFocus) ? 0.18 : 0.10)
+                                : ((fileMouse.containsMouse || activeFocus) ? "#41414c" : "#303038")
+                            border.width: 0
                             activeFocusOnTab: true
                             onActiveFocusChanged: if (activeFocus)
                                 fileViewport.reveal(fileControl)
@@ -143,7 +141,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: Shelf.name(fileRow.modelData)
                                 textFormat: Text.PlainText
-                                color: "#ffffff"
+                                color: root.primaryText
                                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                                 elide: Text.ElideMiddle
                             }

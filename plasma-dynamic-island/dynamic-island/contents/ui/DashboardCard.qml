@@ -36,14 +36,11 @@ Item {
             implicitHeight: sysRow.implicitHeight + 20
             radius: 12
             color: sysMouse.containsMouse
-                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04) : Qt.rgba(1, 1, 1, 0.04))
-            border.color: sysMouse.containsMouse
-                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08) : Qt.rgba(1, 1, 1, 0.08))
+                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16) : Qt.rgba(1, 1, 1, 0.14))
+                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08) : Qt.rgba(1, 1, 1, 0.07))
+            border.width: 0
 
             Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
 
             MouseArea {
                 id: sysMouse
@@ -135,13 +132,6 @@ Item {
                         }
                     }
                 }
-
-                Label {
-                    text: "Details"
-                    font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                    color: root.followPanel ? Kirigami.Theme.highlightColor : "#3DDC97"
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                }
             }
         }
 
@@ -151,14 +141,11 @@ Item {
             implicitHeight: mediaRow.implicitHeight + 20
             radius: 12
             color: mediaMouse.containsMouse
-                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04) : Qt.rgba(1, 1, 1, 0.04))
-            border.color: mediaMouse.containsMouse
-                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08) : Qt.rgba(1, 1, 1, 0.08))
+                ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16) : Qt.rgba(1, 1, 1, 0.14))
+                : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08) : Qt.rgba(1, 1, 1, 0.07))
+            border.width: 0
 
             Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
 
             MouseArea {
                 id: mediaMouse
@@ -207,13 +194,6 @@ Item {
                         elide: Text.ElideRight
                     }
                 }
-
-                Label {
-                    text: "Details"
-                    font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                    color: root.followPanel ? Kirigami.Theme.highlightColor : "#3DDC97"
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                }
             }
         }
 
@@ -228,11 +208,9 @@ Item {
                 implicitHeight: 64
                 radius: 12
                 color: volMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06) : Qt.rgba(1, 1, 1, 0.05))
-                border.color: volMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.10) : Qt.rgba(1, 1, 1, 0.10))
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17) : Qt.rgba(1, 1, 1, 0.15))
+                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09) : Qt.rgba(1, 1, 1, 0.08))
+                border.width: 0
 
                 MouseArea {
                     id: volMouse
@@ -269,11 +247,9 @@ Item {
                 implicitHeight: 64
                 radius: 12
                 color: powerMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06) : Qt.rgba(1, 1, 1, 0.05))
-                border.color: powerMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.10) : Qt.rgba(1, 1, 1, 0.10))
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17) : Qt.rgba(1, 1, 1, 0.15))
+                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09) : Qt.rgba(1, 1, 1, 0.08))
+                border.width: 0
 
                 MouseArea {
                     id: powerMouse
@@ -330,11 +306,9 @@ Item {
                 implicitHeight: 56
                 radius: 12
                 color: calMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06) : Qt.rgba(1, 1, 1, 0.05))
-                border.color: calMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.10) : Qt.rgba(1, 1, 1, 0.10))
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17) : Qt.rgba(1, 1, 1, 0.15))
+                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09) : Qt.rgba(1, 1, 1, 0.08))
+                border.width: 0
 
                 MouseArea {
                     id: calMouse
@@ -379,11 +353,9 @@ Item {
                 implicitHeight: 56
                 radius: 12
                 color: fileMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12) : Qt.rgba(1, 1, 1, 0.12))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06) : Qt.rgba(1, 1, 1, 0.05))
-                border.color: fileMouse.containsMouse
-                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.25) : Qt.rgba(1, 1, 1, 0.22))
-                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.10) : Qt.rgba(1, 1, 1, 0.10))
+                    ? (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.17) : Qt.rgba(1, 1, 1, 0.15))
+                    : (root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.09) : Qt.rgba(1, 1, 1, 0.08))
+                border.width: 0
 
                 MouseArea {
                     id: fileMouse

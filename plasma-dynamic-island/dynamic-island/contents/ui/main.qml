@@ -435,7 +435,6 @@ PlasmoidItem {
     DesktopStatus { id: statusMonitor; islandRoot: root }
     NavigationController {
         id: navigationController
-        blocked: root.interactionHeld || root.pillDropActive
     }
 
     /// Apple-Quality Dynamic Island Visual Shell

@@ -24,18 +24,17 @@ Item {
 
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
     readonly property real panelOpacity: (islandRoot && islandRoot.panelOpacity !== undefined) ? islandRoot.panelOpacity : 0.65
+    readonly property real effectiveOpacity: Math.max(0.05, Math.min(1.0, panelOpacity))
 
     Rectangle {
+        id: popupBackground
+        objectName: "popupBackground"
         anchors.fill: parent
         radius: 18
-        // Ultra-translucent glass so KWin's blurred desktop background shines through
         color: root.followPanel
-            ? Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.15)
-            : Qt.rgba(0.08, 0.09, 0.12, 0.20)
-        border.color: root.followPanel
-            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.18)
-            : Qt.rgba(1, 1, 1, 0.15)
-        border.width: 1
+            ? Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, root.effectiveOpacity)
+            : Qt.rgba(0.08, 0.09, 0.12, root.effectiveOpacity)
+        border.width: 0
     }
 
     RowLayout {
@@ -50,6 +49,7 @@ Item {
         spacing: 4
         ToolButton {
             id: backButton
+            objectName: "backToDashboard"
             visible: root.currentPage !== "dashboard"
             text: "←"
             font.pointSize: Kirigami.Theme.defaultFont.pointSize + 3
@@ -57,19 +57,6 @@ Item {
             onClicked: root.navigation.currentPage = "dashboard"
             ToolTip.visible: hovered
             ToolTip.text: "Back to dashboard"
-        }
-        NavigationWheel {
-            navigation: root.navigation
-        }
-        ToolButton {
-            objectName: "previousFunction"
-            text: "‹"
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize + 7
-            enabled: !root.navigation.blocked
-            Accessible.name: "Previous function"
-            onClicked: root.navigation.step(-1)
-            ToolTip.visible: hovered
-            ToolTip.text: "Previous function"
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -84,28 +71,22 @@ Item {
             }
         }
         ToolButton {
-            objectName: "nextFunction"
-            text: "›"
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize + 7
-            enabled: !root.navigation.blocked
-            Accessible.name: "Next function"
-            onClicked: root.navigation.step(1)
-            ToolTip.visible: hovered
-            ToolTip.text: "Next function"
-        }
-        ToolButton {
-            text: "Pin"
+            id: pinButton
+            objectName: "pinIsland"
+            display: ToolButton.IconOnly
+            icon.name: "pin"
+            icon.width: 16
+            icon.height: 16
+            icon.color: checked
+                ? (root.followPanel ? Kirigami.Theme.highlightColor : "#3DDC97")
+                : (root.followPanel ? Kirigami.Theme.textColor : "#ffffff")
             checkable: true
-            checked: root.islandRoot && root.islandRoot.popupPinned
+            checked: !!(root.islandRoot && root.islandRoot.popupPinned)
             Accessible.name: "Keep island open"
+            ToolTip.visible: hovered
+            ToolTip.text: checked ? "Unpin island" : "Keep island open"
             onToggled: if (root.islandRoot)
                 root.islandRoot.popupPinned = checked
-        }
-        ToolButton {
-            text: "×"
-            Accessible.name: "Close island"
-            onClicked: if (root.islandRoot)
-                root.islandRoot.expanded = false
         }
     }
 
@@ -159,7 +140,7 @@ Item {
                     padding: 12
                     visible: calendarLoader.status === Loader.Error
                     text: "Calendar is unavailable. Install the Plasma calendar components."
-                    color: "#c3c3ce"
+                    color: root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.72) : "#c3c3ce"
                     wrapMode: Text.WordWrap
                 }
             }
@@ -233,7 +214,9 @@ Item {
             Text {
                 width: parent.width
                 text: llmContent.live ? ((llmContent.l.model || "Model") + "  ·  " + (llmContent.l.runner || "?") + "  ·  ctx " + (llmContent.l.context || "—")) : "No local models detected"
-                color: llmContent.live ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.55)
+                color: root.followPanel
+                    ? (llmContent.live ? Kirigami.Theme.textColor : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.65))
+                    : (llmContent.live ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.55))
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.weight: llmContent.live ? Font.DemiBold : Font.Medium
                 wrapMode: Text.WordWrap
@@ -257,7 +240,7 @@ Item {
                         phaseTxt = "processing";
                     return "CPU " + Math.round(Number(llmContent.l.cpu || 0)) + "%" + " · RAM " + sizeLabel + " · GPU " + Math.round(Number(llmContent.l.gpu || 0)) + "%" + " · " + phaseTxt;
                 }
-                color: Qt.rgba(1, 1, 1, 0.8)
+                color: root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.8) : Qt.rgba(1, 1, 1, 0.8)
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -277,7 +260,9 @@ Item {
             Text {
                 width: parent.width
                 text: installContent.live ? ((installContent.i.action || "") + " " + (installContent.i.package || "")).trim() : "No current installations occurring"
-                color: installContent.live ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.55)
+                color: root.followPanel
+                    ? (installContent.live ? Kirigami.Theme.textColor : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.65))
+                    : (installContent.live ? "#FFFFFF" : Qt.rgba(1, 1, 1, 0.55))
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.weight: installContent.live ? Font.DemiBold : Font.Medium
                 elide: Text.ElideRight
@@ -288,7 +273,7 @@ Item {
                 width: parent.width
                 text: installContent.live ? (installContent.i.command || "") : ""
                 visible: installContent.live && text.length > 0
-                color: Qt.rgba(1, 1, 1, 0.55)
+                color: root.followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.65) : Qt.rgba(1, 1, 1, 0.55)
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 2

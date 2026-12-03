@@ -24,12 +24,12 @@ Kirigami.FormLayout {
 
     RowLayout {
         Kirigami.FormData.label: "Popup opacity:"
-        visible: followPanelThemeCheck.checked
         spacing: 8
 
         Slider {
             id: opacitySlider
-            from: 0.15
+            objectName: "opacitySlider"
+            from: 0.05
             to: 1.00
             stepSize: 0.05
             value: 0.65

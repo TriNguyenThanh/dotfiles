@@ -12,8 +12,6 @@ Item {
 
     property var islandRoot
 
-    NavigationWheel { navigation: mainContainer.islandRoot ? mainContainer.islandRoot.pageNavigation : null }
-
     function localDropUrls(urls) {
         var values = []
         for (var i = 0; i < urls.length; ++i) values.push(String(urls[i]))
@@ -54,11 +52,7 @@ Item {
             )
             : (followPanel ? Kirigami.Theme.backgroundColor : Qt.rgba(0.08, 0.08, 0.08, 1.0))
 
-        border.width: followPanel ? 1 : 0
-        border.color: followPanel
-            ? (hovered ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.45)
-                       : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15))
-            : Qt.darker(Qt.lighter(dominantColor, 1.2), 1.2)
+        border.width: 0
 
         color: followPanel
             ? Qt.rgba(dominantColor.r, dominantColor.g, dominantColor.b, hovered ? Math.min(1.0, panelOpacity + 0.15) : panelOpacity)
@@ -128,18 +122,6 @@ Item {
             } else drop.accepted = false
             if (islandRoot) islandRoot.pillDropActive = false
         }
-    }
-
-    FlowingRim {
-        anchors.centerIn: parent
-        z: 999
-        dominantColor: background.dominantColor
-        hovered: background.hovered
-        rimThickness: background.followPanel ? 2.5 : 5.5
-        pillWidth: islandRoot ? islandRoot.width : 0
-        pillHeight: islandRoot ? islandRoot.height : 0
-        pillActive: islandRoot ? islandRoot.visible : false
-        visible: !background.followPanel || background.hovered || (islandRoot && (islandRoot.isInstalling || islandRoot.isUninstalling || islandRoot.isMediaOnly))
     }
 
     TextureOverlay {

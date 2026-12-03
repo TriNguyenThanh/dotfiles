@@ -8,6 +8,9 @@ Item {
     id: root
     property var islandRoot
     readonly property bool followPanel: !islandRoot || islandRoot.followPanelTheme !== false
+    readonly property color primaryText: followPanel ? Kirigami.Theme.textColor : "#edf5f5"
+    readonly property color secondaryText: followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.80) : "#c6c6d3"
+    readonly property color mutedText: followPanel ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.62) : "#8a8a9a"
     readonly property string modeId: "system"
     readonly property bool prioritized: !!islandRoot && islandRoot.priorityMode === modeId
     readonly property bool showGpuStats: !!islandRoot && islandRoot.showGpuStats === true
@@ -20,14 +23,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: root.followPanel
-            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04)
-            : Qt.rgba(1, 1, 1, 0.04)
+            ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, root.prioritized ? 0.14 : 0.09)
+            : Qt.rgba(1, 1, 1, root.prioritized ? 0.11 : 0.07)
         radius: 14
-        border.color: root.prioritized
-            ? "#3d705b"
-            : (root.followPanel
-                ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
-                : Qt.rgba(1, 1, 1, 0.08))
+        border.width: 0
     }
 
     Column {
@@ -46,7 +45,7 @@ Item {
                 width: parent.width - pin.width - openMonitor.width
                 anchors.verticalCenter: parent.verticalCenter
                 text: "SYSTEM"
-                color: "#8a8a9a"
+                color: root.mutedText
                 font.letterSpacing: 1
                 font.weight: Font.DemiBold
             }
@@ -69,8 +68,10 @@ Item {
                 }
                 background: Rectangle {
                     radius: 5
-                    color: pin.hovered ? "#34343e" : "transparent"
-                    border.color: pin.activeFocus ? "#b6b6f0" : "transparent"
+                    color: root.followPanel
+                        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, pin.hovered ? 0.16 : 0)
+                        : (pin.hovered ? "#34343e" : "transparent")
+                    border.width: 0
                 }
                 Controls.ToolTip.visible: hovered
                 Controls.ToolTip.text: Accessible.name
@@ -86,11 +87,14 @@ Item {
                 onClicked: if (root.islandRoot) root.islandRoot.activateSystemMonitor()
                 background: Rectangle {
                     radius: 5
-                    color: openMonitor.hovered ? "#454050" : "#303039"
-                    border.color: openMonitor.activeFocus ? "#b6b6f0" : "transparent"
+                    color: root.followPanel
+                        ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, openMonitor.hovered ? 0.22 : 0.12)
+                        : (openMonitor.hovered ? "#454050" : "#303039")
+                    border.width: 0
                 }
                 contentItem: Label {
                     text: openMonitor.text
+                    color: root.primaryText
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -130,7 +134,7 @@ Item {
                 width: parent.width
                 Label {
                     text: "STORAGE"
-                    color: "#8a8a9a"
+                    color: root.mutedText
                     font.letterSpacing: 0.5
                     width: parent.width - (root.readings.devices.length > 0 ? (storageDevLbl.implicitWidth + 8) : 0)
                 }
@@ -139,7 +143,7 @@ Item {
                     objectName: "systemDiskDevices"
                     visible: root.readings.devices.length > 0
                     text: root.readings.devices
-                    color: "#7e7e8e"
+                    color: root.mutedText
                     horizontalAlignment: Text.AlignRight
                 }
             }
@@ -165,7 +169,7 @@ Item {
                         Label {
                             objectName: "systemDiskMount" + diskRow.index
                             text: diskRow.modelData.mount
-                            color: "#edf5f5"
+                            color: root.primaryText
                             font.weight: Font.DemiBold
                             width: Math.min(parent.width * 0.35, implicitWidth + 8)
                             elide: Text.ElideRight
@@ -175,7 +179,7 @@ Item {
                             width: parent.width - parent.children[0].width
                             text: System.capacity(diskRow.modelData) + (System.capacity(diskRow.modelData) === "Unavailable" || System.percent(diskRow.modelData.used_percent) === null ? "" : " used · " + System.percentLabel(diskRow.modelData.used_percent))
                             horizontalAlignment: Text.AlignRight
-                            color: "#c6c6d3"
+                            color: root.secondaryText
                             elide: Text.ElideLeft
                         }
                     }
@@ -205,7 +209,7 @@ Item {
                 objectName: "systemDiskRates"
                 width: parent.width
                 text: "Read: " + root.readings.read + "    Write: " + root.readings.write
-                color: "#a0a0b2"
+                color: root.mutedText
             }
         }
 
@@ -217,7 +221,7 @@ Item {
                 width: parent.width
                 Label {
                     text: "NETWORK"
-                    color: "#8a8a9a"
+                    color: root.mutedText
                     font.letterSpacing: 0.5
                     width: parent.width - (ifaceLbl.implicitWidth > 0 ? ifaceLbl.implicitWidth + 8 : 0)
                 }
@@ -225,7 +229,7 @@ Item {
                     id: ifaceLbl
                     objectName: "systemInterfaces"
                     text: root.readings.interfaces || "Interfaces unavailable"
-                    color: "#7e7e8e"
+                    color: root.mutedText
                     horizontalAlignment: Text.AlignRight
                 }
             }
@@ -233,7 +237,7 @@ Item {
                 objectName: "systemNetworkRates"
                 width: parent.width
                 text: "Rx: " + root.readings.download + "    Tx: " + root.readings.upload
-                color: "#a0a0b2"
+                color: root.mutedText
             }
         }
 
@@ -246,14 +250,14 @@ Item {
                 objectName: "systemGpu" + index
                 width: parent.width
                 text: "GPU · " + modelData.name + " · " + System.percentLabel(System.percent(modelData.util))
-                color: "#8a8a9a"
+                color: root.mutedText
             }
         }
     }
 
     component Label: Text {
         textFormat: Text.PlainText
-        color: "#c6c6d3"
+        color: root.secondaryText
         font.family: root.uiFont
         font.pointSize: Kirigami.Theme.defaultFont.pointSize
         elide: Text.ElideRight
@@ -276,7 +280,7 @@ Item {
             Label {
                 width: parent.width / 2
                 text: usage.title
-                color: "#edf5f5"
+                color: root.primaryText
                 font.weight: Font.DemiBold
             }
             Label {
