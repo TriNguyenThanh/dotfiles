@@ -1,11 +1,11 @@
 ---
 name: academic-style
-description: 'Enforce rigorous academic tone, concise scientific writing without fluff or unnecessary jargon, a strict no-emoji policy in code, uv and requirements.txt environment management, and the requested git commit format without co-author attribution.'
+description: 'Enforce rigorous academic tone, concise scientific writing without fluff or unnecessary jargon, Vietnamese reports and English AI documentation, a strict no-emoji policy in code, and uv and requirements.txt environment management.'
 ---
 
 # Academic Style & Clean Coding Standards
 
-Defines strict standards for academic writing, clean code, virtual environment management, and git workflows across machine learning and data science projects.
+Defines strict standards for academic writing, clean code, and virtual environment management across machine learning and data science projects.
 
 ## 1. Academic Writing Tone
 
@@ -21,6 +21,12 @@ Defines strict standards for academic writing, clean code, virtual environment m
 - Use standard, widely accepted scientific terminology in appropriate context.
 - Avoid obscure or unnecessarily convoluted academic jargon when clear scientific explanations suffice.
 - When introducing mathematical formulations, state the practical mechanism and intuition alongside the equations.
+
+### 1.4. Documentation Language
+- Write documents intended as reports for human readers in Vietnamese, including academic reports, experiment reports, and summaries of results.
+- Write documentation intended to support AI agents in English, including context documents, agent handoff notes, rules, instructions, and skill definitions (`SKILL.md`).
+- Choose the language by the document's intended purpose, regardless of the conversation language or file format. Use Vietnamese only for report documents; use English for other documentation.
+- Follow an explicit language request for the current task when it overrides these defaults.
 
 ---
 
@@ -53,19 +59,3 @@ Defines strict standards for academic writing, clean code, virtual environment m
 - Never install packages into or run directly from the global system Python (`/usr/bin/python`).
 - Always execute scripts and tests through the virtual environment interpreter: `.venv/bin/python <script.py>` or `uv run python <script.py>`.
 - Ensure Jupyter Notebook kernels point explicitly to the `.venv` interpreter.
-
----
-
-## 4. Git Commit Standards
-
-### 4.1. Commit Message Format
-- Strictly enforce the conventional commit structure:
-  ```text
-  <action>(<feature>): <message>
-  ```
-  - `<action>`: Standard action type (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`).
-  - `<feature>`: Affected module, component, or pipeline stage (e.g., `preprocessing`, `training`, `loss`, `dataset`, `eval`).
-  - `<message>`: Concise, imperative description of the change.
-
-### 4.2. No Co-Author Attribution
-- Never append `Co-Authored-By` or any co-author lines to git commit messages.
