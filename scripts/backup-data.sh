@@ -4,6 +4,7 @@
 set -euo pipefail
 
 DEFAULT_DEST="/run/media/trislord/Data/Backup/fedora-kde-11012-2026/"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEST="$DEFAULT_DEST"
 DRY_RUN=0
 WITH_AGENTS=1
@@ -12,6 +13,7 @@ WITH_CHROME=0
 WITH_FONTS=0
 FULL_DOWNLOADS=0
 RSYNC_DELETE=0
+WARN_ITEMS=()
 
 usage() {
     cat <<'EOF'
@@ -98,11 +100,17 @@ TARGET_PROBE="$DEST"
 while [[ ! -e "$TARGET_PROBE" && "$TARGET_PROBE" != "/" ]]; do
     TARGET_PROBE="$(dirname "$TARGET_PROBE")"
 done
-FS_TYPE="$(stat -f -c '%T' "$TARGET_PROBE" 2>/dev/null || echo "unknown")"
+FS_TYPE=""
+if command -v findmnt >/dev/null 2>&1; then
+    FS_TYPE="$(findmnt -n -o FSTYPE -T "$TARGET_PROBE" 2>/dev/null || true)"
+fi
+if [[ -z "$FS_TYPE" ]]; then
+    FS_TYPE="$(stat -f -c '%T' "$TARGET_PROBE" 2>/dev/null || echo "unknown")"
+fi
 
-RSYNC_BASE_OPTS=(-rltDh --human-readable --partial --stats)
-if [[ "$FS_TYPE" =~ ^(fuseblk|ntfs|ntfs3|vfat|msdos|exfat)$ ]]; then
-    log "Đích đang dùng filesystem '$FS_TYPE' (Windows/NTFS): bật --no-owner --no-group --no-perms --omit-dir-times --modify-window=1"
+RSYNC_BASE_OPTS=(-rlth --human-readable --partial --stats --exclude='*.sock')
+if [[ "$FS_TYPE" =~ ^(fuse|fuseblk|ntfs|ntfs3|vfat|msdos|exfat)$ ]]; then
+    log "Đích đang dùng filesystem '$FS_TYPE' (Windows/NTFS/FUSE): bật --no-owner --no-group --no-perms --omit-dir-times --modify-window=1"
     RSYNC_BASE_OPTS+=(--no-owner --no-group --no-perms --omit-dir-times --modify-window=1)
 else
     RSYNC_BASE_OPTS+=(-p -o -g)
@@ -132,14 +140,24 @@ sync_rel() {
     fi
 
     log "Sync: ~/$rel_path"
+    local rc=0
     if [[ -d "$src" ]]; then
         local dst_dir="$DEST/home/$rel_path"
         if [[ "$DRY_RUN" -eq 0 ]]; then
             mkdir -p "$dst_dir"
         fi
-        rsync "${RSYNC_BASE_OPTS[@]}" "$@" "${src%/}/" "${dst_dir%/}/"
+        rsync "${RSYNC_BASE_OPTS[@]}" "$@" "${src%/}/" "${dst_dir%/}/" || rc=$?
     else
-        rsync "${RSYNC_BASE_OPTS[@]}" "$@" "$src" "$dst_parent/"
+        rsync "${RSYNC_BASE_OPTS[@]}" "$@" "$src" "$dst_parent/" || rc=$?
+    fi
+
+    if [[ "$rc" -ne 0 ]]; then
+        if [[ "$rc" -eq 23 || "$rc" -eq 24 ]]; then
+            warn "Sync ~/$rel_path hoàn tất một phần (rsync exit $rc: file không đọc được hoặc thay đổi giữa chừng). Tiếp tục các mục khác."
+            WARN_ITEMS+=("~/$rel_path (exit $rc)")
+        else
+            die "Lỗi rsync nghiêm trọng khi sync ~/$rel_path (exit $rc)"
+        fi
     fi
 }
 
@@ -283,9 +301,30 @@ printf '[+] Đã khôi phục quyền cho ~/.ssh và ~/.gnupg\n'
 RESTORE_EOF
     chmod +x "$DEST/restore-perms.sh"
 
+    if [[ -f "$SCRIPT_DIR/restore-data.sh" ]]; then
+        install -m 755 "$SCRIPT_DIR/restore-data.sh" "$DEST/restore-data.sh"
+    fi
+
+    if [[ "${#WARN_ITEMS[@]}" -gt 0 ]]; then
+        warn "Các mục có cảnh báo sync một phần (kiểm tra quyền file nguồn nếu cần):"
+        for item in "${WARN_ITEMS[@]}"; do
+            warn "  - $item"
+        done
+    fi
+
     log "HOÀN TẤT! Dung lượng bản backup tại $DEST:"
     du -sh "$DEST"
-    log "Lưu ý: sau khi cài OS mới và copy lại thư mục home/, hãy chạy: $DEST/restore-perms.sh"
+    if [[ -f "$DEST/restore-data.sh" ]]; then
+        log "Lưu ý: sau khi cài OS mới, chạy $DEST/restore-data.sh --dry-run (rồi bỏ --dry-run) để khôi phục dữ liệu & quyền."
+    else
+        log "Lưu ý: sau khi cài OS mới và copy lại thư mục home/, hãy chạy: $DEST/restore-perms.sh"
+    fi
 else
+    if [[ "${#WARN_ITEMS[@]}" -gt 0 ]]; then
+        warn "Các mục có cảnh báo trong lúc dry-run:"
+        for item in "${WARN_ITEMS[@]}"; do
+            warn "  - $item"
+        done
+    fi
     log "DRY-RUN hoàn tất. Bỏ --dry-run để chạy backup thật."
 fi
