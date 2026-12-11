@@ -15,42 +15,56 @@ def print_zsh_shortcuts():
     bold = "\033[1m" if use_color else ""
 
     shortcuts = {
-        "MOVING AROUND THE LINE": [
-            ("Move to beginning of line", "Ctrl + A"),
-            ("Move to end of line", "Ctrl + E"),
-            ("Move backward / forward one character", "Ctrl + B / Ctrl + F"),
-            ("Move backward / forward one word", "Alt + B / Alt + F"),
-            ("Previous / Next history entry", "Up / Down or Ctrl + P / N"),
+        "INSERT MODE": [
+            ("Switch to command mode", "Esc"),
+            ("Complete command, path, or option", "Tab"),
+            ("Show completion choices", "Ctrl + D"),
+            ("Delete character before cursor", "Backspace / Ctrl + H"),
+            ("Delete the previous word", "Ctrl + W"),
+            ("Delete back to where insert mode began", "Ctrl + U"),
+            ("Accept and run the command", "Enter"),
+        ],
+        "COMMAND MODE — MOVE": [
+            ("Move left / down / up / right", "h / j / k / l"),
+            ("Move forward / backward one word", "w / b"),
+            ("Move to the end of the word", "e"),
+            ("Move to first character / first non-blank", "0 / ^"),
+            ("Move to end of line", "$"),
+            ("Move to buffer start; there, move to oldest history entry", "gg"),
+            ("Fetch a history event by count (default: current line)", "G"),
+            ("At buffer edge, previous / next history entry", "k / j or Ctrl + P / N"),
+        ],
+        "COMMAND MODE — EDIT": [
+            ("Insert before / after cursor", "i / a"),
+            ("Insert at line start / end", "I / A"),
+            ("Open a line below / above", "o / O"),
+            ("Delete character at / before cursor", "x / X"),
+            ("Delete to end of line", "D"),
+            ("Change to end of line", "C"),
+            ("Replace character / enter replace mode", "r / R"),
+            ("Undo / redo / repeat last change", "u / Ctrl + R / ."),
+            ("Paste last yanked or deleted text after / before cursor", "p / P"),
+        ],
+        "COMMAND MODE — OPERATORS & SEARCH": [
+            ("Delete / change / yank using a motion", "d / c / y + motion"),
+            ("Examples: delete word; change to line end; yank line", "dw / C / yy"),
+            ("Search command history backward / forward", "/ / ?"),
+            ("Repeat / reverse the last history search", "n / N"),
             ("Clear the terminal screen", "Ctrl + L"),
+            ("Show completion choices", "Ctrl + D or ="),
         ],
-        "EDITING THE COMMAND": [
-            ("Delete at cursor; list choices at line end / send EOF on empty input", "Ctrl + D"),
-            ("Delete from cursor to end of line", "Ctrl + K"),
-            ("Delete the entire current line", "Ctrl + U"),
-            ("Delete the previous / next word", "Ctrl + W / Alt + D"),
-            ("Paste the last deleted text", "Ctrl + Y"),
-            ("Transpose characters", "Ctrl + T"),
-            ("Edit the current command in $EDITOR", "Ctrl + X, Ctrl + E"),
-        ],
-        "HISTORY SEARCH": [
-            ("Search command history backward", "Ctrl + R"),
-            ("Search command history forward", "Ctrl + S"),
-            ("Insert the last argument of previous command", "Alt + ."),
-        ],
-        "COMPLETION & PROCESS CONTROL": [
-            ("Complete a command, path, or option", "Tab"),
-            ("Cancel the current search or input", "Ctrl + G"),
+        "PROCESS CONTROL": [
             ("Interrupt the foreground process", "Ctrl + C"),
             ("Suspend the current process", "Ctrl + Z"),
-            ("Continue suspended process in background", "bg"),
-            ("Continue suspended process in foreground", "fg"),
+            ("Continue suspended process in background / foreground", "bg / fg"),
             ("List active jobs", "jobs"),
         ],
     }
 
-    print(f"\n{bold}{cyan}=== ZSH LINE-EDITING SHORTCUTS ==={reset}\n")
-    print("Defaults for zsh's Emacs keymap. Your ~/.zshrc or `bindkey -v` may change them.")
-    print("Alt may need to be typed as Esc followed by the key. Ctrl+S can be intercepted by terminal flow control.\n")
+    print(f"\n{bold}{cyan}=== ZSH VI KEYMAP ==={reset}\n")
+    print("ZLE vi mode defaults (`bindkey -v`). New command lines start in insert mode.")
+    print("Press Esc for command mode; press i, a, or another insert command to edit again.")
+    print("Your ~/.zshrc may customize these bindings.\n")
 
     width = shutil.get_terminal_size(fallback=(80, 24)).columns
     description_width = max(28, min(52, width - 20))
