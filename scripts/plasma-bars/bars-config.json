@@ -1,0 +1,113 @@
+{
+  "replace_locations": ["top", "bottom"],
+  "panels": [
+    {
+      "name": "topbar",
+      "location": "top",
+      "screen": 0,
+      "alignment": "center",
+      "lengthMode": "fill",
+      "floating": false,
+      "hiding": "none",
+      "opacity": "translucent",
+      "height": 32,
+      "widgets": [
+        {
+          "plugin": "org.kde.plasma.kickoff",
+          "globalShortcut": "Alt+F1",
+          "config": {
+            "General": {
+              "favoritesPortedToKAstats": true,
+              "icon": "~/Pictures/logo/apple_bi_hu.png",
+              "iconFallback": "start-here-kde-symbolic",
+              "systemFavorites": "suspend\\,hibernate\\,reboot\\,shutdown"
+            }
+          }
+        },
+        {
+          "plugin": "luisbocanegra.panel.colorizer",
+          "preset": "Topbar",
+          "config": {
+            "General": {
+              "hideWidget": true,
+              "enableDBusService": true
+            }
+          }
+        },
+        {
+          "plugin": "org.kde.plasma.panelspacer"
+        },
+        {
+          "plugin": "com.arvin.dynamicisland",
+          "config": {
+            "General": {
+              "panelOpacity": 0.15
+            }
+          }
+        },
+        {
+          "plugin": "org.kde.plasma.panelspacer"
+        },
+        {
+          "plugin": "org.kde.plasma.marginsseparator"
+        },
+        {
+          "plugin": "org.kde.plasma.systemtray"
+        },
+        {
+          "plugin": "org.kde.plasma.marginsseparator"
+        },
+        {
+          "plugin": "org.kde.plasma.digitalclock",
+          "config": {
+            "Appearance": {
+              "customDateFormat": "dd/MM/yyyy",
+              "dateFormat": "custom",
+              "fontFamily": "JetBrains Mono",
+              "fontWeight": 400,
+              "showDate": false,
+              "showSeconds": "Always"
+            }
+          }
+        },
+        {
+          "plugin": "org.kde.plasma.showdesktop"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "location": "bottom",
+      "screen": 0,
+      "alignment": "center",
+      "lengthMode": "fit",
+      "floating": true,
+      "hiding": "dodgewindows",
+      "opacity": "adaptive",
+      "height": 64,
+      "widgets": [
+        {
+          "plugin": "org.kde.plasma.icontasks",
+          "config": {
+            "General": {
+              "groupingStrategy": 0,
+              "launchers": [
+                "preferred://filemanager"
+              ]
+            }
+          }
+        },
+        {
+          "plugin": "luisbocanegra.panel.colorizer",
+          "preset": "Dock",
+          "config": {
+            "General": {
+              "hideWidget": true,
+              "enableDBusService": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
