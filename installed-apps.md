@@ -59,6 +59,13 @@ sudo dnf install -y \
   jetbrains-mono-fonts-all twitter-twemoji-fonts aajohan-comfortaa-fonts
 ```
 
+### Snapshot & Rollback (Btrfs)
+```bash
+sudo dnf install -y snapper btrfs-assistant
+# Tùy chọn thêm nếu muốn tích hợp hook chụp snapshot tự động cho dnf5:
+# sudo dnf install -y libdnf5-plugin-actions
+```
+
 ---
 
 ## 3. Node.js Global (`npm`)
