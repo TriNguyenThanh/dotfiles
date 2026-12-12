@@ -29,11 +29,10 @@
     ]
   },
   {
-    "name": "Antigravity (out of date)",
-    "source": "dnf",
+    "name": "Antigravity CLI (agy)",
+    "source": "script",
     "command": [
-      "sudo tee /etc/yum.repos.d/antigravity.repo << EOL\n[antigravity-rpm]\nname=Antigravity RPM Repository\nbaseurl=https://us-central1-yum.pkg.dev/projects/antigravity-auto-updater-dev/antigravity-rpm\nenabled=1\ngpgcheck=0\nEOL",
-      "sudo dnf install -y antigravity"
+      "RUN_AS=\"\"; [ -n \"${SUDO_USER:-}\" ] && RUN_AS=\"sudo -u $SUDO_USER -H\"; $RUN_AS bash -c 'curl -fsSL https://antigravity.google/cli/install.sh | bash'"
     ]
   },
   {
@@ -48,13 +47,8 @@
     ]
   },
   {
-    "name": "Reqable",
+    "name": "DbGate",
     "source": "flatpak",
-    "command": ["flatpak install flathub -y com.reqable.Reqable"]
-  },
-  {
-    "name": "Dbeaver",
-    "source": "flatpak",
-    "command": ["flatpak install flathub -y io.dbeaver.DBeaverCommunity"]
+    "command": ["flatpak install flathub -y org.dbgate.DbGate"]
   }
 ]

@@ -3,65 +3,52 @@
     "name": "BTop",
     "type": "system-tool",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y btop"
-    ]
+    "command": ["sudo dnf install -y btop"]
   },
   {
     "name": "FastFetch",
     "type": "system-tool",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y fastfetch"
-    ]
+    "command": ["sudo dnf install -y fastfetch"]
   },
   {
     "name": "Ncdu",
     "type": "system-tool",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y ncdu"
-    ]
+    "command": ["sudo dnf install -y ncdu"]
   },
   {
     "name": "Kitty",
     "type": "system-tool",
     "source": "dnf",
     "command": [
-      "sudo dnf install -y kitty"
+      "sudo dnf install -y kitty",
+      "TARGET_HOME=\"${SUDO_USER:+$(getent passwd \"$SUDO_USER\" | cut -d: -f6)}\"; TARGET_HOME=\"${TARGET_HOME:-$HOME}\"; SRC_DIR=\"${DOTFILES_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || echo \"$TARGET_HOME/Code/dotfiles\")}/.config/kitty\"; DEST_DIR=\"$TARGET_HOME/.config/kitty\"; [ -d \"$SRC_DIR\" ] && mkdir -p \"$DEST_DIR\" && cp -a \"$SRC_DIR/.\" \"$DEST_DIR/\" && ([ -z \"${SUDO_USER:-}\" ] || chown -R \"$SUDO_USER:$(id -gn \"$SUDO_USER\")\" \"$DEST_DIR\")"
     ]
   },
   {
     "name": "OBS",
     "type": "utility",
     "source": "flatpak",
-    "command": [
-      "flatpak install -y flathub com.obsproject.Studio"
-    ]
+    "command": ["flatpak install -y flathub com.obsproject.Studio"]
   },
   {
     "name": "Flatseal",
     "type": "system-tool",
     "source": "flatpak",
-    "command": [
-      "flatpak install -y flathub com.github.tchx84.Flatseal"
-    ]
+    "command": ["flatpak install -y flathub com.github.tchx84.Flatseal"]
   },
   {
     "name": "Gear Lever",
     "type": "system-tool",
     "source": "flatpak",
-    "command": [
-      "flatpak install -y flathub it.mijorus.gearlever"
-    ]
+    "command": ["flatpak install -y flathub it.mijorus.gearlever"]
   },
   {
     "name": "Discord",
     "type": "utility",
     "source": "flatpak",
-    "command": [
-      "flatpak install -y flathub com.discordapp.Discord"
-    ]
+    "command": ["flatpak install -y flathub com.discordapp.Discord"]
   },
   {
     "name": "FCitx5-unikey",
@@ -75,24 +62,42 @@
     "name": "Jetbrain mono fonts",
     "type": "font",
     "source": "dnf",
+    "command": ["sudo dnf install -y jetbrains-mono-fonts-all"]
+  },
+  {
+    "name": "Microsoft Windows Fonts (Win11)",
+    "type": "font",
+    "source": "gdrive",
     "command": [
-      "sudo dnf install -y jetbrains-mono-fonts-all"
+      "sudo dnf install -y unzip fontconfig pipx",
+      "TMP_ZIP=$(mktemp /tmp/win-fonts-XXXXXX.zip) && (if command -v gdown >/dev/null 2>&1; then gdown \"1ilz8j817P6w-_LPyKFTzcWe_KxFm8CKe\" -O \"$TMP_ZIP\"; elif command -v uvx >/dev/null 2>&1; then uvx gdown \"1ilz8j817P6w-_LPyKFTzcWe_KxFm8CKe\" -O \"$TMP_ZIP\"; else pipx run gdown \"1ilz8j817P6w-_LPyKFTzcWe_KxFm8CKe\" -O \"$TMP_ZIP\"; fi) && unzip -tq \"$TMP_ZIP\" >/dev/null && sudo mkdir -p /usr/local/share/fonts/windows && sudo unzip -oq \"$TMP_ZIP\" -d /usr/local/share/fonts/windows && sudo find /usr/local/share/fonts/windows -type d -exec chmod 755 {} + && sudo find /usr/local/share/fonts/windows -type f -exec chmod 644 {} +; RC=$?; rm -f \"$TMP_ZIP\"; [ $RC -eq 0 ]",
+      "sudo fc-cache -fv"
     ]
   },
   {
     "name": "TailScale",
     "type": "utility",
     "source": "dnf",
-    "command": [
-      "sudo dnf install -y tailscale"
-    ]
+    "command": ["sudo dnf install -y tailscale"]
   },
   {
     "name": "Snapper & Btrfs Assistant",
     "type": "system-tool",
     "source": "dnf",
+    "command": ["sudo dnf install -y snapper btrfs-assistant"]
+  },
+  {
+    "name": "VLC",
+    "type": "utility",
+    "source": "flatpak",
+    "command": ["flatpak install -y flathub org.videolan.VLC"]
+  },
+  {
+    "name": "WPS Office",
+    "type": "utility",
+    "source": "rpm",
     "command": [
-      "sudo dnf install -y snapper btrfs-assistant"
+      "sudo dnf install -y https://wdl1.pcfg.cache.wpscdn.com/wpsdl/wpsoffice/download/linux/wps-office.rpm"
     ]
   }
 ]

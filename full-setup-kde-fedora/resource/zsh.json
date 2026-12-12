@@ -5,13 +5,10 @@
     "source": "dnf",
     "command": [
       "sudo dnf install -y zsh",
-      "chsh -s $(which zsh) ${SUDO_USER:-$USER}",
-      "if [ ! -d \"$HOME/.oh-my-zsh\" ]; then sh -c \"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\" \"\" --unattended; fi",
-      "mkdir -p ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins",
-      "if [ ! -d \"${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions\" ]; then git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions; fi",
-      "if [ ! -d \"${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting\" ]; then git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting; fi",
-      "if [ -f \"$HOME/.zshrc\" ]; then sed -i 's/plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/g' $HOME/.zshrc; fi",
-      "if [ -f \"$HOME/.zshrc\" ]; then grep -qF '[ -f $HOME/Code/dotfiles/.env ]' $HOME/.zshrc || echo '[ -f $HOME/Code/dotfiles/.env ] && . $HOME/Code/dotfiles/.env' >> $HOME/.zshrc; fi"
+      "chsh -s \"$(command -v zsh)\" \"${SUDO_USER:-$USER}\"",
+      "RUN_AS=\"\"; [ -n \"${SUDO_USER:-}\" ] && RUN_AS=\"sudo -u $SUDO_USER -H\"; $RUN_AS bash -c 'if [ ! -d \"$HOME/.oh-my-zsh\" ]; then sh -c \"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\" \"\" --unattended; fi'",
+      "RUN_AS=\"\"; [ -n \"${SUDO_USER:-}\" ] && RUN_AS=\"sudo -u $SUDO_USER -H\"; $RUN_AS bash -c 'CUSTOM_DIR=\"${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}\"; mkdir -p \"$CUSTOM_DIR/plugins\" && ([ -d \"$CUSTOM_DIR/plugins/zsh-autosuggestions\" ] || git clone https://github.com/zsh-users/zsh-autosuggestions \"$CUSTOM_DIR/plugins/zsh-autosuggestions\") && ([ -d \"$CUSTOM_DIR/plugins/zsh-syntax-highlighting\" ] || git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \"$CUSTOM_DIR/plugins/zsh-syntax-highlighting\")'",
+      "RUN_AS=\"\"; [ -n \"${SUDO_USER:-}\" ] && RUN_AS=\"sudo -u $SUDO_USER -H\"; TARGET_HOME=\"${SUDO_USER:+$(getent passwd \"$SUDO_USER\" | cut -d: -f6)}\"; TARGET_HOME=\"${TARGET_HOME:-$HOME}\"; DF_DIR=\"${DOTFILES_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || echo \"$TARGET_HOME/Code/dotfiles\")}\"; $RUN_AS env DF_DIR=\"$DF_DIR\" bash -c 'if [ -f \"$DF_DIR/.zshrc\" ]; then cp -a \"$DF_DIR/.zshrc\" \"$HOME/.zshrc\"; elif [ -f \"$HOME/.zshrc\" ]; then sed -i \"s/plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/g\" \"$HOME/.zshrc\"; grep -qF \"[ -f \\$HOME/Code/dotfiles/.env ]\" \"$HOME/.zshrc\" || echo \"[ -f \\$HOME/Code/dotfiles/.env ] && . \\$HOME/Code/dotfiles/.env\" >> \"$HOME/.zshrc\"; fi'"
     ]
   }
 ]
