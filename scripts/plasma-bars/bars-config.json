@@ -1,5 +1,8 @@
 {
-  "replace_locations": ["top", "bottom"],
+  "replace_locations": [
+    "top",
+    "bottom"
+  ],
   "panels": [
     {
       "name": "topbar",
@@ -29,8 +32,8 @@
           "preset": "Topbar",
           "config": {
             "General": {
-              "hideWidget": true,
-              "enableDBusService": true
+              "enableDBusService": true,
+              "hideWidget": true
             }
           }
         },
@@ -102,8 +105,8 @@
           "preset": "Dock",
           "config": {
             "General": {
-              "hideWidget": true,
-              "enableDBusService": true
+              "enableDBusService": true,
+              "hideWidget": true
             }
           }
         }

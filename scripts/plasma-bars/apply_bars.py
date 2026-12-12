@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,8 @@ from typing import Any
 
 
 COLORIZER_PLUGIN = "luisbocanegra.panel.colorizer"
+FLOAT_RE = re.compile(r"^-?\d+\.\d+$")
+INT_RE = re.compile(r"^-?\d+$")
 
 
 def xdg_dir(env_name: str, fallback: str) -> Path:
@@ -236,18 +239,276 @@ def sync_colorizer_dbus(qdbus: str, created: list[dict[str, Any]], presets: dict
             time.sleep(0.35)
 
 
+def normalize_exported_value(key: str, raw: Any, icon_fallback: str | None = None) -> tuple[Any, str | None]:
+    """Convert KConfig string values into clean JSON types and portable ~/ paths."""
+    if not isinstance(raw, str):
+        return raw, None
+
+    if key == "icon":
+        home_prefix = str(Path.home()) + "/"
+        if raw.startswith(home_prefix):
+            return "~/" + raw[len(home_prefix):], (icon_fallback or "start-here-kde-symbolic")
+        if raw.startswith("~/") or raw.startswith("/"):
+            return raw, (icon_fallback or "start-here-kde-symbolic")
+        return raw, None
+
+    if key == "launchers":
+        items = [part for part in raw.split(",") if part]
+        return items, None
+
+    lower = raw.lower()
+    if lower == "true":
+        return True, None
+    if lower == "false":
+        return False, None
+    if INT_RE.match(raw):
+        return int(raw), None
+    if FLOAT_RE.match(raw):
+        return round(float(raw), 6), None
+    return raw, None
+
+
+def extract_live_panels(qdbus: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Query live panel metadata (evaluateScript) and full widget configs (dumpCurrentLayoutJS)."""
+    meta_js = """
+const out = [];
+for (let i = 0; i < panelIds.length; i++) {
+    const p = panelById(panelIds[i]);
+    if (!p) continue;
+    const ws = [];
+    const wIds = p.widgetIds;
+    for (let j = 0; j < wIds.length; j++) {
+        const w = p.widgetById(wIds[j]);
+        if (!w) continue;
+        ws.push({
+            id: w.id,
+            type: w.type,
+            globalShortcut: w.globalShortcut || ""
+        });
+    }
+    out.push({
+        id: p.id,
+        location: p.location,
+        screen: p.screen,
+        alignment: p.alignment,
+        lengthMode: p.lengthMode,
+        floating: Boolean(p.floating),
+        hiding: p.hiding,
+        opacity: p.opacity,
+        height: p.height,
+        widgets: ws
+    });
+}
+print(JSON.stringify(out));
+"""
+    meta_proc = subprocess.run(
+        [qdbus, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", meta_js],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if meta_proc.returncode != 0:
+        raise RuntimeError(f"Lỗi evaluateScript khi đọc panel hiện tại:\n{meta_proc.stderr.strip()}")
+    meta_lines = [line for line in meta_proc.stdout.splitlines() if line.strip()]
+    if not meta_lines:
+        raise RuntimeError("Không nhận được dữ liệu panel từ PlasmaShell.evaluateScript.")
+    live_meta = json.loads(meta_lines[-1])
+
+    dump_proc = subprocess.run(
+        [qdbus, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.dumpCurrentLayoutJS"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if dump_proc.returncode != 0:
+        raise RuntimeError(f"Lỗi dumpCurrentLayoutJS:\n{dump_proc.stderr.strip()}")
+    marker = "var layout = "
+    idx = dump_proc.stdout.find(marker)
+    if idx == -1:
+        raise RuntimeError("Đầu ra dumpCurrentLayoutJS không chứa 'var layout = '.")
+    layout_obj, _ = json.JSONDecoder().raw_decode(dump_proc.stdout[idx + len(marker):])
+    return live_meta, layout_obj.get("panels", [])
+
+
+def match_dump_panel(meta_panel: dict[str, Any], dump_panels: list[dict[str, Any]], used: set[int]) -> dict[str, Any] | None:
+    """Match an evaluateScript panel to its corresponding dumpCurrentLayoutJS panel."""
+    meta_types = [w["type"] for w in meta_panel.get("widgets", [])]
+    for idx, dp in enumerate(dump_panels):
+        if idx in used:
+            continue
+        dp_types = [a.get("plugin") for a in dp.get("applets", [])]
+        if dp.get("location") == meta_panel.get("location") and dp_types == meta_types:
+            used.add(idx)
+            return dp
+    for idx, dp in enumerate(dump_panels):
+        if idx in used:
+            continue
+        if dp.get("location") == meta_panel.get("location"):
+            used.add(idx)
+            return dp
+    return None
+
+
+def export_assets(config_path: Path, dry_run: bool) -> int:
+    """Export current live Top Bar & Dock configs back into bars-config.json and presets/*/settings.json."""
+    qdbus = resolve_qdbus()
+    base_dir = config_path.parent
+    existing_cfg: dict[str, Any] = {}
+    if config_path.is_file():
+        existing_cfg = json.loads(config_path.read_text(encoding="utf-8"))
+
+    existing_by_loc = {
+        p.get("location"): p for p in existing_cfg.get("panels", []) if p.get("location")
+    }
+
+    live_meta, dump_panels = extract_live_panels(qdbus)
+    if not live_meta:
+        raise RuntimeError("Không tìm thấy panel Plasma nào đang chạy.")
+
+    used_dump: set[int] = set()
+    exported_panels: list[dict[str, Any]] = []
+    exported_presets: dict[str, dict[str, Any]] = {}
+    locations: list[str] = []
+
+    for meta_p in live_meta:
+        loc = meta_p["location"]
+        if loc not in locations:
+            locations.append(loc)
+        existing_p = existing_by_loc.get(loc, {})
+        if loc == "top":
+            panel_name = existing_p.get("name", "topbar")
+            default_preset = "Topbar"
+        elif loc == "bottom":
+            panel_name = existing_p.get("name", "dock")
+            default_preset = "Dock"
+        else:
+            panel_name = existing_p.get("name", loc)
+            default_preset = loc.capitalize()
+
+        existing_widgets = existing_p.get("widgets", [])
+        existing_preset_for_colorizer = next(
+            (w.get("preset") for w in existing_widgets if w.get("plugin") == COLORIZER_PLUGIN and w.get("preset")),
+            default_preset,
+        )
+        existing_icon_fallbacks = {
+            w.get("plugin"): w.get("config", {}).get("General", {}).get("iconFallback")
+            for w in existing_widgets
+            if w.get("config", {}).get("General", {}).get("iconFallback")
+        }
+
+        dump_p = match_dump_panel(meta_p, dump_panels, used_dump)
+        dump_applets = dump_p.get("applets", []) if dump_p else []
+
+        widgets_out: list[dict[str, Any]] = []
+        for w_idx, meta_w in enumerate(meta_p.get("widgets", [])):
+            plugin = meta_w["type"]
+            dump_a = dump_applets[w_idx] if w_idx < len(dump_applets) and dump_applets[w_idx].get("plugin") == plugin else {}
+            raw_cfg = dump_a.get("config", {})
+
+            widget_entry: dict[str, Any] = {"plugin": plugin}
+            if meta_w.get("globalShortcut"):
+                widget_entry["globalShortcut"] = meta_w["globalShortcut"]
+
+            clean_cfg: dict[str, dict[str, Any]] = {}
+            for raw_group, entries in raw_cfg.items():
+                group = raw_group.lstrip("/")
+                if not group or group == "ConfigDialog":
+                    continue
+                if not isinstance(entries, dict) or not entries:
+                    continue
+
+                group_out: dict[str, Any] = {}
+                for k, v in entries.items():
+                    if plugin == COLORIZER_PLUGIN and group == "General":
+                        if k == "globalSettings" and isinstance(v, str) and v.strip():
+                            try:
+                                exported_presets[existing_preset_for_colorizer] = {"globalSettings": json.loads(v)}
+                                widget_entry["preset"] = existing_preset_for_colorizer
+                            except json.JSONDecodeError:
+                                pass
+                            continue
+                        if k in ("lastPreset", "panelWidgets"):
+                            continue
+                        if k == "configurationOverrides":
+                            try:
+                                parsed_ov = json.loads(v) if isinstance(v, str) else v
+                                if parsed_ov == {"overrides": {}, "associations": []}:
+                                    continue
+                            except json.JSONDecodeError:
+                                pass
+
+                    norm_val, fallback = normalize_exported_value(
+                        k, v, existing_icon_fallbacks.get(plugin)
+                    )
+                    group_out[k] = norm_val
+                    if fallback is not None:
+                        group_out["iconFallback"] = fallback
+
+                if group_out:
+                    clean_cfg[group] = group_out
+
+            if plugin == COLORIZER_PLUGIN and "preset" not in widget_entry:
+                widget_entry["preset"] = existing_preset_for_colorizer
+
+            if clean_cfg:
+                widget_entry["config"] = clean_cfg
+            widgets_out.append(widget_entry)
+
+        exported_panels.append({
+            "name": panel_name,
+            "location": loc,
+            "screen": int(meta_p.get("screen", 0)),
+            "alignment": meta_p.get("alignment", "center"),
+            "lengthMode": meta_p.get("lengthMode", "fill"),
+            "floating": bool(meta_p.get("floating", False)),
+            "hiding": meta_p.get("hiding", "none"),
+            "opacity": meta_p.get("opacity", "adaptive"),
+            "height": int(meta_p.get("height", 36)),
+            "widgets": widgets_out,
+        })
+
+    new_config = {
+        "replace_locations": locations,
+        "panels": exported_panels,
+    }
+
+    if dry_run:
+        print("[dry-run] Cấu hình bars-config.json sẽ xuất:")
+        print(json.dumps(new_config, indent=2, ensure_ascii=False))
+        for preset_name in exported_presets:
+            preset_path = base_dir / "presets" / preset_name / "settings.json"
+            print(f"[dry-run] Sẽ cập nhật preset: {preset_path}")
+        return 0
+
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(json.dumps(new_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[✓] Đã cập nhật {config_path} ({len(exported_panels)} panels)")
+
+    for preset_name, preset_data in exported_presets.items():
+        preset_path = base_dir / "presets" / preset_name / "settings.json"
+        preset_path.parent.mkdir(parents=True, exist_ok=True)
+        preset_path.write_text(json.dumps(preset_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[✓] Đã cập nhật preset {preset_name}: {preset_path}")
+
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Apply KDE Plasma topbar and dock configuration.")
+    parser = argparse.ArgumentParser(description="Apply or export KDE Plasma topbar and dock configuration.")
     parser.add_argument(
         "--config",
         type=Path,
         default=Path(__file__).resolve().parent / "bars-config.json",
         help="Path to bars-config.json",
     )
-    parser.add_argument("--dry-run", action="store_true", help="Print generated Plasma JS without modifying panels")
+    parser.add_argument("--dry-run", action="store_true", help="Print generated Plasma JS (or exported JSON) without modifying files or panels")
+    parser.add_argument("--export", action="store_true", help="Export current live Top Bar & Dock configs into bars-config.json and presets")
     args = parser.parse_args()
 
     config_path = args.config.resolve()
+    if args.export:
+        return export_assets(config_path, dry_run=args.dry_run)
+
     base_dir = config_path.parent
     config = json.loads(config_path.read_text(encoding="utf-8"))
 

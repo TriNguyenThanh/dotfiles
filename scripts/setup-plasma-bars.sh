@@ -9,6 +9,7 @@ readonly COLORIZER_REPO="https://github.com/luisbocanegra/plasma-panel-colorizer
 
 SKIP_INSTALL=0
 UPDATE_PLUGINS=0
+UPDATE_ASSETS=0
 OPTIMIZE_THEME=0
 DRY_RUN=0
 ISLAND_DIR_OVERRIDE=""
@@ -17,9 +18,11 @@ usage() {
     cat <<'EOF'
 Cách dùng: setup-plasma-bars.sh [tùy chọn]
 
-  --dry-run             Chỉ kiểm tra và in Plasma JS sẽ chạy, không thay đổi hệ thống.
+  --dry-run             Chỉ kiểm tra và in kết quả dự kiến, không thay đổi hệ thống/asset.
   --skip-install        Bỏ qua bước cài đặt Dynamic Island & Panel Colorizer.
   --update-plugins      Cập nhật lại Dynamic Island (source local) và Panel Colorizer (GitHub).
+  --update-assets       Xuất cấu hình Top Bar & Dock hiện tại vào bars-config.json và presets.
+  --export              Alias của --update-assets.
   --island-dir <path>   Đường dẫn thư mục source Dynamic Island (mặc định: ./plasma-dynamic-island).
   --optimize-theme      Chạy thêm di-theme-optimize.py --apply cho Plasma/KWin blur.
   -h, --help            Xem hướng dẫn này.
@@ -45,6 +48,7 @@ while (($# > 0)); do
         --dry-run) DRY_RUN=1 ;;
         --skip-install) SKIP_INSTALL=1 ;;
         --update-plugins) UPDATE_PLUGINS=1 ;;
+        --update-assets|--export) UPDATE_ASSETS=1 ;;
         --island-dir)
             (($# >= 2)) || die "--island-dir cần đường dẫn thư mục."
             ISLAND_DIR_OVERRIDE="$2"
@@ -154,6 +158,16 @@ install_panel_colorizer() {
     fi
     log "[✓] Đã cài Panel Colorizer."
 }
+
+if ((UPDATE_ASSETS == 1)); then
+    wait_for_plasmashell
+    if ((DRY_RUN == 1)); then
+        log "[dry-run] Kiểm tra xuất cấu hình Top Bar và Dock hiện tại:"
+        exec python3 "$BARS_DIR/apply_bars.py" --config "$BARS_DIR/bars-config.json" --export --dry-run
+    fi
+    log "[*] Đang cập nhật cấu hình Top Bar và Dock hiện tại vào asset..."
+    exec python3 "$BARS_DIR/apply_bars.py" --config "$BARS_DIR/bars-config.json" --export
+fi
 
 if ((DRY_RUN == 1)); then
     log "[dry-run] Bỏ qua cài đặt plasmoid, kiểm tra Plasma JS từ bars-config.json:"
