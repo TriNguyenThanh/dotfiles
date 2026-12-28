@@ -72,7 +72,7 @@ Mỗi sơ đồ tối đa khoảng 12 ô, chữ bằng lời thường, vẽ the
 
 Khi đó `onboard.md` chỉ giữ bản đồ tầng 1 và mục lục, mỗi nhóm đã phóng to nằm trong file `onboard-<nhóm>.md` riêng. Repo gồm nhiều ứng dụng thì hỏi người dùng bắt đầu từ ứng dụng nào.
 
-Có script `view-map.sh` (trong `scripts` của skill `feature-build`, cạnh thư mục của skill này) thì tạo trang xem:
+Chỉ ghi file markdown. **Không tạo file HTML** trừ khi người dùng yêu cầu; khi đó dùng script `view-map.sh` (trong `scripts` của skill `feature-build`, cạnh thư mục của skill này):
 
 ```bash
 bash <thư mục skill feature-build>/scripts/view-map.sh .feature-work/onboard.md
