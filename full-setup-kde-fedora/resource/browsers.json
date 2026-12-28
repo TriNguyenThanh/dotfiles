@@ -4,7 +4,16 @@
     "type": "utility",
     "source": "rpm",
     "command": [
-      "sudo dnf install https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm"
+      "sudo dnf install -y https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm"
+    ]
+  },
+  {
+    "name": "Brave",
+    "type": "utility",
+    "source": "rpm",
+    "command": [
+      "sudo rpm --import https://brave-browser-rpm-release.s3.brave.com/brave-core.asc",
+      "BRAVE_RPM_URL=$(python3 -c 'import gzip, os, re, urllib.request, xml.etree.ElementTree as ET; base=\"https://brave-browser-rpm-release.s3.brave.com/\"+os.uname().machine; r=ET.fromstring(urllib.request.urlopen(base+\"/repodata/repomd.xml\", timeout=30).read()); href=r.find(\"./{http://linux.duke.edu/metadata/repo}data[@type=\\\"primary\\\"]/{http://linux.duke.edu/metadata/repo}location\").attrib[\"href\"]; raw=urllib.request.urlopen(base+\"/\"+href, timeout=60).read(); p=ET.fromstring(gzip.decompress(raw) if href.endswith(\".gz\") else raw); ns=\"http://linux.duke.edu/metadata/common\"; cands=[((int(v.attrib.get(\"epoch\",0)), [int(x) for x in re.findall(r\"\\d+\", v.attrib.get(\"ver\",\"\"))], [int(x) for x in re.findall(r\"\\d+\", v.attrib.get(\"rel\",\"\"))]), pkg.find(f\"{{{ns}}}location\").attrib[\"href\"]) for pkg in p.findall(f\"./{{{ns}}}package\") if pkg.findtext(f\"{{{ns}}}name\")==\"brave-browser\" and (v:=pkg.find(f\"{{{ns}}}version\")) is not None]; print(base+\"/\"+max(cands)[1])') && sudo dnf install -y \"$BRAVE_RPM_URL\""
     ]
   }
 ]

@@ -1,0 +1,15 @@
+[Unit]
+Description=Plasma Dynamic Island Data Collector
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@SHARE_DIR@/scripts/di-v13-collector.sh
+Restart=on-failure
+RestartSec=3
+StandardOutput=truncate:/tmp/di-v13-collector.log
+StandardError=inherit
+
+[Install]
+WantedBy=graphical-session.target

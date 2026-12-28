@@ -2,9 +2,9 @@
   {
     "name": "nvidia-driver",
     "command": [
-      "sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
+      "sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
       "sudo dnf update -y",
-      "sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda",
+      "sudo dnf install -y akmod-nvidia xorg-x11-drv-nvidia-cuda",
       "sudo akmods --force"
     ],
     "check": "modinfo nvidia | grep -E 'version:|filename:'",
@@ -15,7 +15,7 @@
     "type": "system-command",
     "command": [
       "TARGET_HOME=\"${SUDO_USER:+$(getent passwd \"$SUDO_USER\" | cut -d: -f6)}\"; TARGET_HOME=\"${TARGET_HOME:-$HOME}\"; CONF_DIR=\"$TARGET_HOME/.config/wireplumber/wireplumber.conf.d\"; mkdir -p \"$CONF_DIR\" && printf '%s\\n' 'monitor.bluez.properties = {' '  bluez5.enable-hw-volume = false' '}' > \"$CONF_DIR/80-bluez-volume.conf\" && printf '%s\\n' 'wireplumber.settings = {' '  bluetooth.autoswitch-to-headset-profile = false' '}' > \"$CONF_DIR/51-bluetooth-no-autoswitch.conf\" && ([ -z \"${SUDO_USER:-}\" ] || chown -R \"$SUDO_USER:$(id -gn \"$SUDO_USER\")\" \"$TARGET_HOME/.config/wireplumber\")",
-      "if [ -n \"${SUDO_USER:-}\" ]; then UID_NUM=\"$(id -u \"$SUDO_USER\")\"; sudo -u \"$SUDO_USER\" XDG_RUNTIME_DIR=\"/run/user/$UID_NUM\" DBUS_SESSION_BUS_ADDRESS=\"unix:path=/run/user/$UID_NUM/bus\" systemctl --user restart wireplumber pipewire pipewire-pulse; else systemctl --user restart wireplumber pipewire pipewire-pulse; fi"
+      "if [ -n \"${SUDO_USER:-}\" ]; then UID_NUM=\"$(id -u \"$SUDO_USER\")\"; [ -S \"/run/user/$UID_NUM/bus\" ] && sudo -u \"$SUDO_USER\" XDG_RUNTIME_DIR=\"/run/user/$UID_NUM\" DBUS_SESSION_BUS_ADDRESS=\"unix:path=/run/user/$UID_NUM/bus\" systemctl --user restart wireplumber pipewire pipewire-pulse || true; else systemctl --user restart wireplumber pipewire pipewire-pulse || true; fi"
     ]
   }
 ]

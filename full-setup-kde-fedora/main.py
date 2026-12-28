@@ -34,13 +34,13 @@ def setup():
     print(f"{Colors.OKCYAN}              BẮT ĐẦU SETUP HỆ THỐNG BAN ĐẦU (KDE FEDORA)              {Colors.ENDC}")
     print(f"{Colors.HEADER}========================================================================{Colors.ENDC}")
     
-    # 1. Update DNF package repositories
+    # 1. Update DNF package metadata
     print(f"\n{Colors.OKBLUE}[1/3] Cập nhật danh sách gói DNF...{Colors.ENDC}")
-    subprocess.run("sudo dnf check-update || true", shell=True, executable='/bin/bash')
+    subprocess.run("sudo dnf makecache", shell=True, executable='/bin/bash')
 
     # 2. Setup Flathub repository
     print(f"\n{Colors.OKBLUE}[2/3] Thêm kho Flathub cho Flatpak...{Colors.ENDC}")
-    subprocess.run("flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo", shell=True, executable='/bin/bash')
+    subprocess.run("sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo", shell=True, executable='/bin/bash')
 
     # 3. Ensure essential packages are installed
     print(f"\n{Colors.OKBLUE}[3/3] Cài đặt gói công cụ hệ thống cơ bản (git, curl, wget, dnf-plugins-core)...{Colors.ENDC}")
@@ -221,8 +221,11 @@ def build_combined_command(selected_items):
             post_steps.extend(commands)
             continue
 
-        # Tìm lệnh dnf install chính (thường là lệnh cuối cùng nếu trước đó có thêm repo)
-        dnf_indices = [i for i, c in enumerate(commands) if _DNF_INSTALL_RE.match(c.strip())]
+        # Tìm lệnh dnf install chính (chỉ gộp gói repo; bỏ qua URL .rpm ngoài để tránh 1 link lỗi làm hỏng cả batch)
+        dnf_indices = [
+            i for i, c in enumerate(commands)
+            if _DNF_INSTALL_RE.match(c.strip()) and '://' not in c
+        ]
         main_dnf_idx = dnf_indices[-1] if dnf_indices else None
 
         for idx, cmd in enumerate(commands):
@@ -251,7 +254,7 @@ def build_combined_command(selected_items):
     if dnf_packages:
         ordered_steps.append("sudo dnf install -y " + " ".join(shlex.quote(pkg) for pkg in dnf_packages))
     if flatpak_apps:
-        ordered_steps.append("flatpak install -y flathub " + " ".join(shlex.quote(app) for app in flatpak_apps))
+        ordered_steps.append("sudo flatpak install -y --system flathub " + " ".join(shlex.quote(app) for app in flatpak_apps))
     ordered_steps.extend(_wrap_step(step) for step in post_steps)
 
     return " && ".join(ordered_steps)

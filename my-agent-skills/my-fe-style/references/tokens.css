@@ -1,0 +1,116 @@
+/* Token và CSS nền của "my fe style". Đổi tiền tố xx- thành tiền tố của trang.
+   Giá trị màu chép từ khối .qs-page (pages/QS/QS.css); --dash-* giữ nguyên tên để dùng chung với dezon-pro.
+   Kích thước dưới đây là px thật. Mặc định là style cong-viec; đổi style bằng class st-bang-tinh / st-thoang / st-tong-quan trên lớp gốc,
+   trộn thêm thì ghi đè đúng một biến --st-*.
+   -solid = nền nút đặc chữ trắng, -text = chữ trên nền -tint: cả hai đạt tương phản 4,5:1. Màu gốc còn dùng cho viền, thanh, biểu đồ. */
+
+.xx-page{
+  --bg:#F3F4F7; --surface:#FFFFFF; --surface-alt:#EDEFF4; --border:#E2E5EC;
+  --text:#161A22; --text-muted:#6B7280;
+  --dash-accent:#13406E; --dash-accent-tint:#E8EEF5; --dash-accent-border:#A9BCD3;
+  --dash-navy:#0B2545; --dash-navy-2:#13406E; --dash-soft:#FAFBFD;
+  --dash-bar:#173B6C; --dash-bar-2:#2E6BC6; --dash-profit:#16A34A;
+  --primary:#2F5DA8; --primary-tint:#E8EEFB;
+  --danger:#C0392B; --danger-tint:#FBEBE9; --danger-text:#B33425; --danger-solid:#C0392B;
+  --success:#1E8E5A; --success-tint:#E7F6EE; --success-text:#146C43; --success-solid:#177A4B;
+  --finance:#B7791F; --finance-tint:#FBF1DC; --finance-text:#8A5A10;
+  --attendance:#0E8A82; --attendance-tint:#E1F5F2; --attendance-text:#0A6E67;
+  --muted-on-alt:#5A6170;
+  --dash-accent-solid:#13406E; --primary-solid:#2F5DA8;
+
+  /* trục của style (mặc định: cong-viec) */
+  --st-accent:var(--dash-accent); --st-accent-tint:var(--dash-accent-tint); --st-accent-solid:var(--dash-accent-solid);
+  --st-radius:12px; --st-gap:12px; --st-pad:12px 14px; --st-shadow:none;
+  --st-ctl-h:36px; --st-font:13.5px; --st-cell:10px;
+  --st-th-bg:var(--dash-navy-2); --st-th-fg:#fff;
+
+  background:var(--bg); color:var(--text);
+  font-family:var(--app-font, 'Montserrat'), ui-sans-serif, system-ui, sans-serif;
+  font-size:14px; line-height:1.5;
+}
+html[data-theme="dark"] .xx-page{
+  --bg:#12151C; --surface:#1A1E27; --surface-alt:#20242F; --border:#2B303C;
+  --text:#E7E9EE; --text-muted:#98A0B3;
+  --dash-accent:#0088FF; --dash-accent-tint:#0B2238; --dash-accent-border:#164A78;
+  --dash-navy:#0B2545; --dash-navy-2:#13406E; --dash-soft:#1E222C;
+  --dash-bar:#3D6FCB; --dash-bar-2:#7FA8F5; --dash-profit:#4ADE80;
+  --primary:#6C9BEA; --primary-tint:#1E2A42;
+  --danger:#E0685A; --danger-tint:#3A211E; --danger-text:#E97366;
+  --success:#4FC585; --success-tint:#15301F; --success-text:#4FC585;
+  --finance:#E0AC4F; --finance-tint:#3A2E14; --finance-text:#E0AC4F;
+  --attendance:#3FC2B6; --attendance-tint:#123330; --attendance-text:#3FC2B6;
+  --muted-on-alt:#98A0B3;
+  --dash-accent-solid:#0A6FD6; --primary-solid:#3A6CC4;
+}
+
+/* Style */
+.xx-page.st-bang-tinh{--st-ctl-h:28px; --st-font:13px; --st-cell:5px 8px;}
+.xx-page.st-thoang{--st-accent:var(--primary); --st-accent-tint:var(--primary-tint); --st-accent-solid:var(--primary-solid);
+  --st-radius:14px; --st-gap:16px; --st-pad:22px 24px; --st-th-bg:transparent; --st-th-fg:var(--text-muted);}
+.xx-page.st-tong-quan{--st-radius:16px; --st-pad:16px 18px; --st-shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12);
+  --st-th-bg:var(--surface-alt); --st-th-fg:var(--muted-on-alt);}
+.xx-page *{box-sizing:border-box;}
+
+/* Khối, hàng, chữ phụ */
+.xx-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--st-radius); box-shadow:var(--st-shadow);}
+.xx-card-b{padding:var(--st-pad);}
+.xx-stack{display:flex; flex-direction:column; gap:var(--st-gap);}
+.xx-row{display:flex; align-items:center; flex-wrap:wrap; gap:10px;}
+.xx-sp{flex:1;}
+.xx-muted{color:var(--text-muted);}
+.xx-late{color:var(--danger-text); font-weight:700;}
+.xx-empty{padding:28px 16px; text-align:center; color:var(--text-muted); font-size:13px;}
+
+/* Nút: viền (mặc định), .pri (mỗi vùng một), .ok (hoàn thành / duyệt), .bad (xoá, trả lại), .sm */
+.xx-btn{min-height:var(--st-ctl-h); padding:4px 12px; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:var(--st-font); font-weight:500; white-space:nowrap; cursor:pointer;}
+.xx-btn:hover:not(:disabled){border-color:var(--st-accent);}
+.xx-btn.pri{background:var(--st-accent-solid); border-color:var(--st-accent-solid); color:#fff;}
+.xx-btn.ok{background:var(--success-solid); border-color:var(--success-solid); color:#fff;}
+.xx-btn.pri:hover:not(:disabled), .xx-btn.ok:hover:not(:disabled){filter:brightness(1.08);}
+.xx-btn.bad{color:var(--danger-text); border-color:var(--danger);}
+.xx-btn.sm{min-height:calc(var(--st-ctl-h) - 6px); padding:2px 10px; font-size:12.5px;}
+.xx-btn:disabled{opacity:.45; cursor:not-allowed;}
+
+/* Ô nhập */
+.xx-page :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea){min-height:var(--st-ctl-h); padding:4px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-family:inherit; font-size:var(--st-font);}
+.xx-page :where(input, select, textarea):focus{outline:none; border-color:var(--st-accent); box-shadow:0 0 0 3px var(--st-accent-tint);}
+.xx-page :where(button, [tabindex]):focus-visible{outline:2px solid var(--st-accent); outline-offset:2px;}
+
+/* Segment: chọn 2 đến 4 kiểu xem / danh sách, kèm số đếm trong <small> */
+.xx-seg{display:inline-flex; flex-wrap:wrap; gap:2px; padding:3px; border:1px solid var(--border); border-radius:8px; background:var(--surface);}
+.xx-seg button{min-height:30px; padding:5px 10px; border:0; border-radius:6px; background:none; color:var(--text-muted); font-family:inherit; font-size:13px; cursor:pointer;}
+.xx-seg button.on{background:var(--st-accent-tint); color:var(--st-accent); font-weight:700;}
+.xx-seg button small{margin-left:5px; font-size:11.5px; opacity:.75;}
+
+/* Nhãn trạng thái */
+.xx-pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;}
+.xx-s-todo{background:var(--surface-alt); color:var(--muted-on-alt);}
+.xx-s-doing{background:var(--dash-accent-tint); color:var(--dash-accent);}
+.xx-s-review{background:var(--finance-tint); color:var(--finance-text);}
+.xx-s-fix{background:var(--danger-tint); color:var(--danger-text);}
+.xx-s-approved{background:var(--attendance-tint); color:var(--attendance-text);}
+.xx-s-done{background:var(--success-tint); color:var(--success-text);}
+
+/* Bảng danh sách */
+.xx-tbl{width:100%; border-collapse:collapse;}
+.xx-tbl th{padding:var(--st-cell); text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; background:var(--st-th-bg); color:var(--st-th-fg); border-bottom:1px solid var(--border); white-space:nowrap;}
+.xx-tbl td{font-size:var(--st-font); padding:var(--st-cell); border-bottom:1px solid var(--border); vertical-align:middle;}
+.xx-tbl :is(th, td).n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.xx-tbl tr.click{cursor:pointer;}
+.xx-tbl tr.click:hover td{background:var(--dash-soft);}
+
+/* Kanban */
+.xx-kb{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 1fr); gap:12px; overflow-x:auto; padding-bottom:8px;}
+.xx-kb > div{min-height:200px; padding:10px; border-radius:12px; background:var(--surface-alt);}
+.xx-kb > div.over{outline:2px dashed var(--dash-accent-border); outline-offset:-2px;}
+.xx-kc{margin-bottom:8px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); font-size:13.5px; cursor:pointer;}
+.xx-kc:hover{border-color:var(--dash-accent);}
+.xx-kc.drag{opacity:.5;}
+
+/* Lớp nổi: nền mờ, hộp thoại, toast */
+.xx-ov{position:fixed; inset:0; z-index:90; display:flex; align-items:flex-start; justify-content:center; padding:44px 16px; overflow:auto; background:rgba(15,23,42,.45); backdrop-filter:blur(2px);}
+.xx-dlg{width:520px; max-width:100%; padding:20px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 24px 60px rgba(0,0,0,.28);}
+.xx-dlg.wide{width:1240px; padding:18px 20px 28px;}
+.xx-cols{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:16px; align-items:start;}
+@media (max-width:900px){ .xx-cols{grid-template-columns:minmax(0, 1fr);} }
+.xx-toast{position:fixed; left:50%; bottom:24px; z-index:95; transform:translateX(-50%); max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:10px; background:rgba(17,24,32,.93); color:#fff; font-size:13.5px; box-shadow:0 12px 34px rgba(10,20,40,.32);}

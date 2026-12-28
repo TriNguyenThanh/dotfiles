@@ -196,7 +196,7 @@ Item {
     // Single file poller for the JSON caches + media-cache fallback
     Timer {
         id: filePoller
-        interval: 1000
+        interval: 2000
         running: true
         repeat: true
         triggeredOnStart: true

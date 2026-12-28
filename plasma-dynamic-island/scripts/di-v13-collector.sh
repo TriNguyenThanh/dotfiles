@@ -557,7 +557,7 @@ prev_phase = str(prev.get("phase") or "idle")
 
 if not cur:
     # Brief hold of last gen rate so UI doesn't flash to 0 mid-stream gaps
-    if prev_phase == "generating" and prev_tps > 0 and (now - prev_ts) < 1.2:
+    if prev_phase == "generating" and prev_tps > 0 and (now - prev_ts) < 1.6:
         print(f"generating|{prev_tps}")
         raise SystemExit
     save_cache({"ts": now, "decoded": 0, "prompt_done": 0, "tps": 0, "phase": "idle"})
@@ -607,7 +607,7 @@ elif d_prompt > 0 and d_dec <= 0:
 elif decoded > 0 and (prompt_total <= 0 or prompt_done >= max(prompt_total - 1, 0) or d_prompt <= 0):
     phase = "generating"
     # Hold last rate briefly; decay to processing (tps=0) if stalled
-    if prev_phase == "generating" and prev_tps > 0 and (now - prev_ts) < 1.5:
+    if prev_phase == "generating" and prev_tps > 0 and (now - prev_ts) < 1.8:
         tps = prev_tps
     else:
         tps = 0.0
@@ -832,15 +832,11 @@ PY
 }
 
 echo "[di-v13-collector] writing to $CACHE_DIR"
-# Media/install/llm every tick for live gen tok/s; sys every 3 ticks
-tick=0
+# Update all cache files once per second
 while true; do
     collect_media || true
     collect_install || true
     collect_llm || true
-    if (( tick % 3 == 0 )); then
-        collect_sys || true
-    fi
-    tick=$((tick + 1))
-    sleep 0.35
+    collect_sys || true
+    sleep 1
 done
